@@ -1,9 +1,9 @@
-// 2026 울산광역시·권역 청소년진로지원센터 AX 전략 60분 시네마틱 슬라이드 마스터 데이터 (58장 · M1~M4)
+// 2026 울산광역시·권역 청소년진로지원센터 AX 전략 60분 시네마틱 슬라이드 마스터 데이터 (59장 · QR 오프닝 + M1~M4)
 window.ULSAN_CAREER_MODULES = [
-    { id: 'M1', code: 'M1', title: 'AX 패러다임 시프트', time: '15:30~15:42 (12분)', startIdx: 0, count: 14, accent: '#10B981', secondary: '#38BDF8', orb1: '#065F46', orb2: '#1E3A8A' },
-    { id: 'M2', code: 'M2', title: '초개인화 진로·학습 지도', time: '15:42~15:58 (16분)', startIdx: 14, count: 16, accent: '#38BDF8', secondary: '#A78BFA', orb1: '#075985', orb2: '#4C1D95' },
-    { id: 'M3', code: 'M3', title: '보안 거버넌스 & 울산 협력망', time: '15:58~16:15 (17분)', startIdx: 30, count: 16, accent: '#F43F5E', secondary: '#10B981', orb1: '#881337', orb2: '#065F46' },
-    { id: 'M4', code: 'M4', title: '현장 Q&A & 액션 플랜', time: '16:15~16:30 (15분)', startIdx: 46, count: 12, accent: '#F59E0B', secondary: '#10B981', orb1: '#78350F', orb2: '#064E3B' }
+    { id: 'M1', code: 'M1', title: 'AX 패러다임 시프트', time: '15:30~15:42 (12분)', startIdx: 0, count: 15, accent: '#10B981', secondary: '#38BDF8', orb1: '#065F46', orb2: '#1E3A8A' },
+    { id: 'M2', code: 'M2', title: '초개인화 진로·학습 지도', time: '15:42~15:58 (16분)', startIdx: 15, count: 16, accent: '#38BDF8', secondary: '#A78BFA', orb1: '#075985', orb2: '#4C1D95' },
+    { id: 'M3', code: 'M3', title: '보안 거버넌스 & 울산 협력망', time: '15:58~16:15 (17분)', startIdx: 31, count: 16, accent: '#F43F5E', secondary: '#10B981', orb1: '#881337', orb2: '#065F46' },
+    { id: 'M4', code: 'M4', title: '현장 Q&A & 액션 플랜', time: '16:15~16:30 (15분)', startIdx: 47, count: 12, accent: '#F59E0B', secondary: '#10B981', orb1: '#78350F', orb2: '#064E3B' }
 ];
 
 window.ULSAN_CAREER_PROMPTS = {
@@ -57,7 +57,18 @@ window.ULSAN_CAREER_PROMPTS = {
 };
 
 window.ULSAN_CAREER_SLIDES = [
-    // ================= M1 (01 ~ 14) =================
+    // ================= QR OPENING (01) =================
+    {
+        num: 1, mod: 'M1', trans: 'zoom', sec: 30,
+        badge: 'LIVE MOBILE ACCESS',
+        title: '오늘의 강의안입니다.<br><span class="grad-emerald">스마트폰으로 QR코드를 활성화 해주세요</span>',
+        layout: 'qr-intro',
+        qrImg: 'assets/qrcode_lecture_ulsan_career.svg',
+        qrUrl: 'https://www.cloudbread.me/lecture-ulsan-career',
+        notes: '시작 전 안내드립니다. 화면의 QR코드를 스마트폰 카메라로 스캔하시면 오늘의 강의안과 실무 프롬프트, 보안 체크리스트를 실시간으로 함께 보실 수 있습니다.'
+    },
+
+    // ================= M1 (02 ~ 15) =================
     {
         num: 1, mod: 'M1', trans: 'zoom', sec: 40,
         badge: '2026.12.03 · 울산광역시·권역 청소년진로지원센터 AX 마스터클래스',
