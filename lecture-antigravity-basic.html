@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>구글 안티그래비티(Google Antigravity) 설치부터 활용까지 기초 강좌 | CLOUD BREAD</title>
+  <meta name="description" content="코딩을 몰라도 OK! 일반인·시니어 눈높이에 맞춘 구글 안티그래비티(Google Antigravity) 2시간 표준 기초 강좌. 5분 설치 가이드부터 5대 일상·업무 활용 원클릭 프롬프트 실습까지." />
+  <link rel="canonical" href="https://www.cloudbread.me/lecture-antigravity-basic.html" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      font-size: 16px;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      line-height: 1.75;
+      word-break: keep-all;
+    }
+    .soft-card {
+      background: #FFFFFF;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 1.25rem;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+    }
+    .font-btn.active {
+      background-color: #1D4ED8;
+      color: #FFFFFF;
+      border-color: #1D4ED8;
+    }
+    .os-tab.active {
+      background-color: #0F172A;
+      color: #FFFFFF;
+      border-color: #0F172A;
+    }
+    .ui-zone-btn.active {
+      border-color: #2563EB;
+      background-color: #EFF6FF;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    }
+    .module-pill.active {
+      background-color: #2563EB;
+      color: #FFFFFF;
+      border-color: #2563EB;
+    }
+    .check-item input:checked + .check-text {
+      text-decoration: line-through;
+      color: #64748B;
+    }
+    .toast-popup {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .toast-popup.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; font-size: 13px !important; }
+      .soft-card { box-shadow: none !important; border: 1px solid #CBD5E1 !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="pb-24 selection:bg-blue-200 selection:text-slate-900">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-2 border-slate-200 px-4 sm:px-8 py-3 no-print">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="showcase.html?target=senior" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition shrink-0">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>쇼케이스</span>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-extrabold text-xs">2시간 표준 기초</span>
+            <h1 class="font-black text-slate-900 text-base sm:text-lg truncate">구글 안티그래비티 완전 입문</h1>
+          </div>
+        </div>
+      </div>
+
+      <!-- Font Size Controls & Print -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="글자 크기 조절">
+          <span class="text-xs font-bold text-slate-600 px-2 hidden sm:inline">글자 크기</span>
+          <button type="button" onclick="setFontSize(15, this)" class="font-btn px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-700 border border-transparent transition">작게</button>
+          <button type="button" onclick="setFontSize(16, this)" class="font-btn active px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-700 border border-transparent transition">보통</button>
+          <button type="button" onclick="setFontSize(18, this)" class="font-btn px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-700 border border-transparent transition">크게 A+</button>
+          <button type="button" onclick="setFontSize(20, this)" class="font-btn px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-700 border border-transparent transition">아주 크게</button>
+        </div>
+        <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition">
+          <i class="fa-solid fa-print"></i>
+          <span class="hidden sm:inline">인쇄 / PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 space-y-10">
+
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-br from-blue-50 via-white to-emerald-50 rounded-3xl p-6 sm:p-10 border-2 border-blue-200 shadow-sm">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <span class="px-3.5 py-1 rounded-full bg-blue-600 text-white font-extrabold text-xs sm:text-sm">🌟 일반인·시니어 눈높이 기초 강좌</span>
+        <span class="px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-900 font-extrabold text-xs sm:text-sm border border-emerald-300">코딩 0% · 따라하기 실습</span>
+      </div>
+      <h2 class="text-2xl sm:text-4xl font-black text-slate-900 leading-tight tracking-tight mb-4">
+        구글 안티그래비티(Google Antigravity)<br />
+        <span class="text-blue-700">설치부터 일상·업무 활용까지</span> 한 번에 끝내기
+      </h2>
+      <p class="text-base sm:text-lg text-slate-700 leading-relaxed max-w-3xl mb-6">
+        질문만 답해주던 AI는 이제 그만! 내 컴퓨터 폴더를 열고 직접 문서를 쓰고, 표를 정리하고, 나만의 초대장·명함 웹페이지까지 만들어 주는
+        <strong class="text-slate-950 underline decoration-blue-400 decoration-4 underline-offset-4">‘손발 달린 AI 비서’</strong>를 2시간 만에 내 것으로 만들어 보세요.
+      </p>
+
+      <!-- 3 Key Metrics -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-regular fa-clock"></i>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-500">표준 강의 시간</div>
+            <div class="text-base font-black text-slate-900">총 2시간 (120분 · 4모듈)</div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-laptop"></i>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-500">준비물</div>
+            <div class="text-base font-black text-slate-900">개인 노트북 + 구글 계정</div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-gift"></i>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-500">오늘의 완성 결과물</div>
+            <div class="text-base font-black text-slate-900">문서·정산표·나만의 웹명함</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Jump Navigation -->
+      <nav class="flex flex-wrap gap-2 no-print" aria-label="모듈 빠른 이동">
+        <a href="#module1" class="px-4 py-2.5 rounded-xl bg-white hover:bg-blue-600 hover:text-white text-slate-800 font-extrabold text-sm border-2 border-slate-200 hover:border-blue-600 transition">1교시. 개념 잡기 (15분)</a>
+        <a href="#module2" class="px-4 py-2.5 rounded-xl bg-white hover:bg-blue-600 hover:text-white text-slate-800 font-extrabold text-sm border-2 border-slate-200 hover:border-blue-600 transition">2교시. 5분 설치 &amp; 화면 (25분)</a>
+        <a href="#module3" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm border-2 border-blue-600 transition shadow-sm">3교시. 5대 활용 실습 (60분)</a>
+        <a href="#module4" class="px-4 py-2.5 rounded-xl bg-white hover:bg-blue-600 hover:text-white text-slate-800 font-extrabold text-sm border-2 border-slate-200 hover:border-blue-600 transition">4교시. 질문 공식 &amp; FAQ (20분)</a>
+      </nav>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 1: 개념 잡기 (15분) -->
+    <!-- ========================================================= -->
+    <section id="module1" class="soft-card p-6 sm:p-9 space-y-6 scroll-mt-24">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-100 pb-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-800 font-extrabold text-xs mb-2">MODULE 1 · 00:00 ~ 00:15 (15분)</span>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900">1교시. 챗GPT와 무엇이 다른가요?</h3>
+        </div>
+        <span class="text-sm font-bold text-slate-500">핵심 목표: ‘일하는 AI 비서’ 개념 이해</span>
+      </div>
+
+      <!-- Comparison Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="rounded-2xl p-6 bg-slate-50 border-2 border-slate-200">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-10 h-10 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-lg font-black">💬</span>
+            <h4 class="text-lg font-black text-slate-800">기존 웹 채팅 AI (챗GPT 등)</h4>
+          </div>
+          <p class="text-sm font-bold text-slate-500 mb-3">비유하자면: ‘전화로 조언해 주는 친절한 상담원’</p>
+          <ul class="space-y-2.5 text-slate-700 text-base">
+            <li class="flex items-start gap-2"><i class="fa-solid fa-minus text-slate-400 mt-1.5"></i><span>글을 써주지만, <strong>직접 복사해서 한글/워드/엑셀에 붙여넣어야</strong> 합니다.</span></li>
+            <li class="flex items-start gap-2"><i class="fa-solid fa-minus text-slate-400 mt-1.5"></i><span>내 컴퓨터 폴더에 있는 파일 여러 개를 한꺼번에 정리하기 어렵습니다.</span></li>
+            <li class="flex items-start gap-2"><i class="fa-solid fa-minus text-slate-400 mt-1.5"></i><span>웹페이지를 만들어 달라고 해도 코드만 보여주고 끝나는 경우가 많습니다.</span></li>
+          </ul>
+        </div>
+
+        <div class="rounded-2xl p-6 bg-blue-50/70 border-2 border-blue-300">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center text-lg font-black">🚀</span>
+            <h4 class="text-lg font-black text-blue-950">구글 안티그래비티 (Google Antigravity)</h4>
+          </div>
+          <p class="text-sm font-bold text-blue-700 mb-3">비유하자면: ‘내 옆자리에서 직접 문서·파일을 만들어 주는 전담 비서’</p>
+          <ul class="space-y-2.5 text-slate-800 text-base">
+            <li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-blue-600 mt-1.5"></i><span>내 컴퓨터의 <strong>지정한 폴더 안에 완성된 파일(문서, 표, 웹페이지)을 직접 저장</strong>해 줍니다.</span></li>
+            <li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-blue-600 mt-1.5"></i><span>폴더에 들어 있는 여러 파일을 스스로 읽고 요약·비교해 줍니다.</span></li>
+            <li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-blue-600 mt-1.5"></i><span><strong>개인 구글 계정만 있으면 무료(Gemini 4 Hydrogen)</strong>로 바로 시작할 수 있습니다.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Easy Dictionary for Beginners -->
+      <div class="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-5 sm:p-6">
+        <h4 class="text-lg font-black text-amber-950 mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-book-open text-amber-600"></i>
+          <span>어려운 영어 단어, 이 4가지만 쉽게 기억하세요!</span>
+        </h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white rounded-xl p-4 border border-amber-200">
+            <div class="text-xs font-extrabold text-amber-700">Workspace (워크스페이스)</div>
+            <div class="text-base font-black text-slate-900 mt-1">📂 작업 폴더</div>
+            <p class="text-sm text-slate-600 mt-1">AI 비서가 일할 수 있게 열어주는 내 컴퓨터 폴더</p>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-amber-200">
+            <div class="text-xs font-extrabold text-amber-700">Prompt (프롬프트)</div>
+            <div class="text-base font-black text-slate-900 mt-1">🗣️ 부탁하기</div>
+            <p class="text-sm text-slate-600 mt-1">AI에게 무엇을 해달라고 한국어로 적는 요청 문장</p>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-amber-200">
+            <div class="text-xs font-extrabold text-amber-700">Artifact (아티팩트)</div>
+            <div class="text-base font-black text-slate-900 mt-1">📄 완성 결과물</div>
+            <p class="text-sm text-slate-600 mt-1">AI가 만들어서 저장해 준 보고서·표·웹페이지</p>
+          </div>
+          <div class="bg-white rounded-xl p-4 border border-amber-200">
+            <div class="text-xs font-extrabold text-amber-700">Plugin (플러그인)</div>
+            <div class="text-base font-black text-slate-900 mt-1">🧰 확장 도구함</div>
+            <p class="text-sm text-slate-600 mt-1">디자인·문서 등 필요한 기능을 추가로 켜는 도구</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 2: 5분 컷 설치 & 첫 화면 정복 (25분) -->
+    <!-- ========================================================= -->
+    <section id="module2" class="soft-card p-6 sm:p-9 space-y-8 scroll-mt-24">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-100 pb-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-xs mb-2">MODULE 2 · 00:15 ~ 00:40 (25분)</span>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900">2교시. 5분 컷 설치 &amp; 첫 화면 정복</h3>
+        </div>
+        <span class="text-sm font-bold text-slate-500">핵심 목표: 데스크톱 앱 설치 및 연습 폴더 열기</span>
+      </div>
+
+      <!-- OS Switch & Progress Bar -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="switchOS('win', this)" class="os-tab active px-4 py-2.5 rounded-xl border-2 border-slate-300 font-extrabold text-sm transition flex items-center gap-2">
+              <i class="fa-brands fa-windows"></i> Windows (윈도우)
+            </button>
+            <button type="button" onclick="switchOS('mac', this)" class="os-tab px-4 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-slate-700 font-extrabold text-sm transition flex items-center gap-2">
+              <i class="fa-brands fa-apple"></i> macOS (맥북)
+            </button>
+          </div>
+          <a href="https://antigravity.google/download" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-sm transition">
+            <i class="fa-solid fa-download"></i>
+            <span>구글 안티그래비티 공식 다운로드 열기 ↗</span>
+          </a>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="bg-slate-100 rounded-2xl p-4 border border-slate-200">
+          <div class="flex items-center justify-between text-sm font-extrabold mb-2">
+            <span class="text-slate-700">나의 설치 완료 진행률 (완료한 항목을 눌러 체크하세요!)</span>
+            <span id="install-progress-text" class="text-blue-700">0 / 5 완료 (0%)</span>
+          </div>
+          <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="install-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Interactive Checklist -->
+        <div class="space-y-3" id="install-checklist">
+          <label class="check-item flex items-start gap-3.5 p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-blue-300 cursor-pointer transition">
+            <input type="checkbox" class="install-cb w-6 h-6 mt-0.5 accent-emerald-600 rounded cursor-pointer shrink-0" onchange="updateInstallProgress()" />
+            <div class="check-text">
+              <div class="font-extrabold text-slate-900 text-base">1단계. 공식 홈페이지에서 ‘Antigravity App(데스크톱 앱)’ 내려받기</div>
+              <p class="text-sm text-slate-600 mt-0.5" id="os-step-1">위 파란색 버튼을 눌러 <strong>Windows용(.exe)</strong> 설치 파일을 다운로드합니다. (현장 USB 파일 사용 가능)</p>
+            </div>
+          </label>
+
+          <label class="check-item flex items-start gap-3.5 p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-blue-300 cursor-pointer transition">
+            <input type="checkbox" class="install-cb w-6 h-6 mt-0.5 accent-emerald-600 rounded cursor-pointer shrink-0" onchange="updateInstallProgress()" />
+            <div class="check-text">
+              <div class="font-extrabold text-slate-900 text-base">2단계. 설치 마법사 실행하기</div>
+              <p class="text-sm text-slate-600 mt-0.5" id="os-step-2">내려받은 <code>.exe</code> 파일을 더블클릭하고, 안내에 따라 <strong>[다음] → [설치]</strong>를 누릅니다.</p>
+            </div>
+          </label>
+
+          <label class="check-item flex items-start gap-3.5 p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-blue-300 cursor-pointer transition">
+            <input type="checkbox" class="install-cb w-6 h-6 mt-0.5 accent-emerald-600 rounded cursor-pointer shrink-0" onchange="updateInstallProgress()" />
+            <div class="check-text">
+              <div class="font-extrabold text-slate-900 text-base">3단계. 내 구글 계정(Gmail)으로 로그인하기</div>
+              <p class="text-sm text-slate-600 mt-0.5">앱을 처음 열면 나오는 <strong>[Google로 로그인]</strong> 버튼을 눌러 평소 쓰는 구글 계정으로 로그인합니다. (무료 시작 가능)</p>
+            </div>
+          </label>
+
+          <label class="check-item flex items-start gap-3.5 p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-blue-300 cursor-pointer transition">
+            <input type="checkbox" class="install-cb w-6 h-6 mt-0.5 accent-emerald-600 rounded cursor-pointer shrink-0" onchange="updateInstallProgress()" />
+            <div class="check-text">
+              <div class="font-extrabold text-slate-900 text-base">4단계. 바탕화면에 연습용 폴더 만들기</div>
+              <p class="text-sm text-slate-600 mt-0.5">중요한 기존 파일과 섞이지 않도록 바탕화면에 <strong><code>내_AI_연습장</code></strong> 새 폴더를 하나 만듭니다.</p>
+            </div>
+          </label>
+
+          <label class="check-item flex items-start gap-3.5 p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-blue-300 cursor-pointer transition">
+            <input type="checkbox" class="install-cb w-6 h-6 mt-0.5 accent-emerald-600 rounded cursor-pointer shrink-0" onchange="updateInstallProgress()" />
+            <div class="check-text">
+              <div class="font-extrabold text-slate-900 text-base">5단계. 안티그래비티에서 연습 폴더 열기</div>
+              <p class="text-sm text-slate-600 mt-0.5">왼쪽 메뉴의 <strong>[Projects(프로젝트)]</strong>에서 방금 만든 <code>내_AI_연습장</code> 폴더를 선택하면 준비 끝!</p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Interactive UI Tour (3 Zones) -->
+      <div class="bg-slate-50 rounded-2xl p-5 sm:p-6 border-2 border-slate-200 space-y-4">
+        <div>
+          <h4 class="text-lg font-black text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-desktop text-blue-600"></i>
+            <span>첫 화면, 딱 3곳만 알면 끝! (각 구역을 눌러보세요)</span>
+          </h4>
+          <p class="text-sm text-slate-600 mt-1">복잡한 메뉴는 신경 쓰지 마세요. 아래 3가지 구역만 알면 오늘 실습을 100% 따라할 수 있습니다.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <button type="button" onclick="selectUiZone(1, this)" class="ui-zone-btn active text-left p-4 rounded-xl bg-white border-2 border-slate-200 transition">
+            <div class="text-xs font-extrabold text-blue-700 mb-1">구역 ① 왼쪽 메뉴바</div>
+            <div class="text-base font-black text-slate-900">📂 서랍장 (대화·폴더·설정)</div>
+            <p class="text-sm text-slate-600 mt-1">새 대화 시작, 작업 폴더 바꾸기, 예약 작업</p>
+          </button>
+          <button type="button" onclick="selectUiZone(2, this)" class="ui-zone-btn text-left p-4 rounded-xl bg-white border-2 border-slate-200 transition">
+            <div class="text-xs font-extrabold text-emerald-700 mb-1">구역 ② 가운데 대화창</div>
+            <div class="text-base font-black text-slate-900">💬 비서와 대화하는 곳</div>
+            <p class="text-sm text-slate-600 mt-1">한글로 부탁 적기 + 사진/문서 끌어다 놓기</p>
+          </button>
+          <button type="button" onclick="selectUiZone(3, this)" class="ui-zone-btn text-left p-4 rounded-xl bg-white border-2 border-slate-200 transition">
+            <div class="text-xs font-extrabold text-purple-700 mb-1">구역 ③ 오른쪽 결과 영역</div>
+            <div class="text-base font-black text-slate-900">✨ 완성품 확인하는 곳</div>
+            <p class="text-sm text-slate-600 mt-1">만들어진 문서, 변경된 파일, 미리보기 확인</p>
+          </button>
+        </div>
+
+        <div id="ui-zone-detail" class="bg-white rounded-xl p-5 border-2 border-blue-200 text-slate-800">
+          <div class="font-black text-blue-800 text-base mb-1">📂 구역 ① 왼쪽 메뉴바 상세 안내</div>
+          <p class="text-base leading-relaxed">
+            <strong>New Conversation(새 대화)</strong>을 누르면 새로운 주제로 깔끔하게 시작할 수 있고, <strong>Projects(프로젝트)</strong>에서 내가 열어둔 <code>내_AI_연습장</code> 폴더를 확인할 수 있습니다.
+            아래쪽 <strong>Settings(설정)</strong>에서는 사용하는 AI 모델이나 안전 권한을 바꿀 수 있습니다.
+          </p>
+        </div>
+      </div>
+
+      <!-- Safety 2 Rules -->
+      <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-5 sm:p-6">
+        <h4 class="text-lg font-black text-rose-900 mb-2 flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-rose-600"></i>
+          <span>초보자 필수 안전 수칙 2가지 (이것만 지키면 100% 안전!)</span>
+        </h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-base text-slate-800">
+          <div class="bg-white p-4 rounded-xl border border-rose-200">
+            <strong class="text-rose-800 block mb-1">① 항상 ‘연습용 전용 폴더’만 열기</strong>
+            컴퓨터 전체(C드라이브 등)를 열지 말고, 내가 만든 <code>내_AI_연습장</code> 폴더만 열어 작업하면 기존 소중한 파일은 절대 건드리지 않습니다.
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-rose-200">
+            <strong class="text-rose-800 block mb-1">② ‘허용(Allow)’ 팝업은 한 번 읽고 누르기</strong>
+            AI가 파일을 새로 만들거나 명령을 실행하기 전에 확인 창을 띄워줍니다. 내가 부탁한 작업이 맞는지 확인하고 <strong>허용</strong>을 누르세요.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 3: 일반인 5대 핵심 활용 영역 실습 (60분) -->
+    <!-- ========================================================= -->
+    <section id="module3" class="soft-card p-6 sm:p-9 space-y-8 scroll-mt-24">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-100 pb-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 font-extrabold text-xs mb-2">MODULE 3 · 00:40 ~ 01:40 (60분)</span>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900">3교시. 일반인 5대 활용 영역 원클릭 실습</h3>
+        </div>
+        <span class="text-sm font-bold text-slate-500">핵심 목표: 복사·붙여넣기로 5가지 결과물 완성</span>
+      </div>
+
+      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex items-start gap-3 text-base text-blue-950">
+        <i class="fa-solid fa-circle-info text-blue-600 text-xl mt-0.5 shrink-0"></i>
+        <div>
+          <strong>실습 방법:</strong> 각 카드의 파란색 <strong>[📋 프롬프트 복사하기]</strong> 버튼을 누른 뒤, 구글 안티그래비티 대화창에 붙여넣기(<code>Ctrl + V</code> / <code>⌘ + V</code>)하고 엔터만 누르세요!
+        </div>
+      </div>
+
+      <!-- Practice 1 -->
+      <article class="rounded-2xl border-2 border-slate-200 bg-white p-5 sm:p-7 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="px-3 py-1 rounded-lg bg-blue-600 text-white font-black text-xs">활용 ① · 문서/글쓰기</span>
+            <h4 class="text-xl font-black text-slate-900">모임 안내문 &amp; 회의록 자동 작성 후 파일 저장</h4>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-700">⏱️ 약 10분</span>
+        </div>
+        <p class="text-slate-700 text-base">
+          동호회 공지, 가족 모임 안내문, 주민자치 회의록 등을 깔끔하게 작성하고 <strong>내 폴더 안에 바로 문서 파일로 저장</strong>해 줍니다.
+        </p>
+        <div class="bg-slate-900 text-slate-100 rounded-2xl p-4 sm:p-5 relative">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-sky-300">👇 안티그래비티 대화창에 그대로 붙여넣으세요</span>
+            <button type="button" onclick="copyPrompt('prompt-1')" class="px-3.5 py-1.5 rounded-lg bg-blue-500 hover:bg-blue-400 text-white font-extrabold text-xs transition flex items-center gap-1.5">
+              <i class="fa-regular fa-copy"></i> 프롬프트 복사하기
+            </button>
+          </div>
+          <pre id="prompt-1" class="whitespace-pre-wrap font-sans text-sm sm:text-base leading-relaxed text-slate-100">우리 동네 걷기 동호회 '봄맞이 친목 모임' 안내문을 작성해 줘.
+- 일시: 다음 주 토요일 오전 10시
+- 장소: 태화강 국가정원 만남의 광장
+- 준비물: 편한 운동화, 물, 모자 (점심 식사 제공)
+- 분위기: 50~60대 회원분들이 읽기 편하고 따뜻하고 정중한 말투
+
+이 내용을 '모임_안내문.md' 파일과 카카오톡에 바로 붙여넣을 수 있는 짧은 버전 두 가지로 정리해서 현재 폴더에 저장해 줘.</pre>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-sm text-emerald-950">
+          <strong>💡 추가 수정 꿀팁:</strong> 완성 후 <em>"회비 1만 원 내용을 추가하고, 이모티콘을 조금 더 넣어줘"</em>라고 이어서 말해보세요.
+        </div>
+      </article>
+
+      <!-- Practice 2 -->
+      <article class="rounded-2xl border-2 border-slate-200 bg-white p-5 sm:p-7 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-black text-xs">활용 ② · 파일 정리/요약</span>
+            <h4 class="text-xl font-black text-slate-900">폴더 속 뒤죽박죽 메모·문서 한눈에 요약하기</h4>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-700">⏱️ 약 10분</span>
+        </div>
+        <p class="text-slate-700 text-base">
+          폴더 안에 파일이 여러 개 쌓여 있을 때, 안티그래비티가 직접 파일을 읽고 <strong>핵심 내용과 할 일 목록(체크리스트)</strong>으로 정리해 줍니다.
+        </p>
+        <div class="bg-slate-900 text-slate-100 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-emerald-300">👇 안티그래비티 대화창에 그대로 붙여넣으세요</span>
+            <button type="button" onclick="copyPrompt('prompt-2')" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition flex items-center gap-1.5">
+              <i class="fa-regular fa-copy"></i> 프롬프트 복사하기
+            </button>
+          </div>
+          <pre id="prompt-2" class="whitespace-pre-wrap font-sans text-sm sm:text-base leading-relaxed text-slate-100">지금 내가 열어둔 작업 폴더 안에 어떤 파일들이 있는지 확인해 줘.
+방금 만든 '모임_안내문.md' 파일을 읽고, 운영진이 모임 당일 전에 미리 챙겨야 할 '사전 준비 체크리스트'를 표로 만들어서 '준비물_체크리스트.md' 파일로 새로 저장해 줘.</pre>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm text-slate-700">
+          <strong>📌 실전 확장:</strong> 집에서 연습할 때는 <strong>병원 안내문 사진, PDF 약관, 긴 보도자료</strong>를 대화창에 끌어다 놓고 <em>"어르신이 이해하기 쉽게 5줄로 요약해 줘"</em>라고 부탁해 보세요!
+        </div>
+      </article>
+
+      <!-- Practice 3 (Highlight!) -->
+      <article class="rounded-2xl border-2 border-indigo-400 bg-indigo-50/40 p-5 sm:p-7 space-y-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-black text-xs">활용 ③ · ★ 오늘의 하이라이트</span>
+            <h4 class="text-xl font-black text-indigo-950">코딩 0%로 만드는 나만의 디지털 명함 / 행사 초대장 웹페이지</h4>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800">⏱️ 약 15분</span>
+        </div>
+        <p class="text-slate-800 text-base">
+          개발자만 만들 수 있을 것 같던 <strong>예쁜 모바일 웹페이지</strong>를 말 한마디로 1분 만에 만들어, 내 컴퓨터 브라우저로 바로 열어보는 감동의 순간을 체험합니다!
+        </p>
+        <div class="bg-slate-900 text-slate-100 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-indigo-300">👇 [이름/소개] 부분만 본인 정보로 바꿔서 붙여넣으세요</span>
+            <button type="button" onclick="copyPrompt('prompt-3')" class="px-3.5 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs transition flex items-center gap-1.5">
+              <i class="fa-regular fa-copy"></i> 프롬프트 복사하기
+            </button>
+          </div>
+          <pre id="prompt-3" class="whitespace-pre-wrap font-sans text-sm sm:text-base leading-relaxed text-slate-100">나만의 '디지털 명함' 웹페이지를 'my_card.html' 파일 하나로 만들어 줘.
+- 이름: 홍길동 (본인 이름으로 수정)
+- 한 줄 소개: 배움을 즐기는 스마트 라이프 실천가
+- 관심 분야: 여행, 사진 촬영, AI 활용 공부
+- 연락처 버튼: 전화 걸기, 문자 보내기 버튼 (예시 번호 사용)
+- 디자인: 눈이 편안한 밝은 크림색 배경, 큰 글씨, 스마트폰에서도 예쁘게 보이는 카드 디자인으로 만들어 줘.
+완성되면 파일을 어떻게 열어서 볼 수 있는지 쉽게 알려줘.</pre>
+        </div>
+        <div class="bg-white border border-indigo-200 rounded-xl p-3.5 text-sm text-indigo-950">
+          <strong>🎉 확인 방법:</strong> <code>내_AI_연습장</code> 폴더에 생긴 <strong><code>my_card.html</code></strong> 파일을 더블클릭하면 크롬(또는 엣지) 인터넷 창에 나만의 멋진 명함이 바로 열립니다!
+        </div>
+      </article>
+
+      <!-- Practice 4 -->
+      <article class="rounded-2xl border-2 border-slate-200 bg-white p-5 sm:p-7 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="px-3 py-1 rounded-lg bg-amber-600 text-white font-black text-xs">활용 ④ · 생활 데이터/표</span>
+            <h4 class="text-xl font-black text-slate-900">모임 회비·가계부 자동 정산표 &amp; 시각화 차트</h4>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-700">⏱️ 약 15분</span>
+        </div>
+        <p class="text-slate-700 text-base">
+          엑셀 함수를 몰라도 괜찮습니다. 메모장에 적어둔 지출 내역을 그대로 넣어주면 <strong>합계 계산부터 한눈에 보는 막대그래프 대시보드</strong>까지 뚝딱 만들어 줍니다.
+        </p>
+        <div class="bg-slate-900 text-slate-100 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-amber-300">👇 안티그래비티 대화창에 그대로 붙여넣으세요</span>
+            <button type="button" onclick="copyPrompt('prompt-4')" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition flex items-center gap-1.5">
+              <i class="fa-regular fa-copy"></i> 프롬프트 복사하기
+            </button>
+          </div>
+          <pre id="prompt-4" class="whitespace-pre-wrap font-sans text-sm sm:text-base leading-relaxed text-slate-100">아래는 우리 동호회 5월 회비 수입·지출 메모야.
+- 5/1 이월 잔액: 150,000원
+- 5/3 회원 10명 회비 입금: 200,000원
+- 5/10 모임 점심 식사비: -165,000원
+- 5/10 카페 음료 및 다과: -48,000원
+- 5/15 생수 및 간식 구입: -22,000원
+
+총 수입, 총 지출, 남은 잔액을 정확히 계산하고, 항목별 지출 비중을 예쁜 막대그래프로 보여주는 '회비_정산표.html' 파일을 만들어 줘. (어르신도 보기 편하게 큰 글씨와 깔끔한 표로 구성해 줘)</pre>
+        </div>
+      </article>
+
+      <!-- Practice 5 -->
+      <article class="rounded-2xl border-2 border-slate-200 bg-white p-5 sm:p-7 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="px-3 py-1 rounded-lg bg-teal-600 text-white font-black text-xs">활용 ⑤ · 리서치 &amp; 비서 확장</span>
+            <h4 class="text-xl font-black text-slate-900">맞춤형 여행 일정표 작성 + 예약 작업·플러그인 맛보기</h4>
+          </div>
+          <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-700">⏱️ 약 10분</span>
+        </div>
+        <p class="text-slate-700 text-base">
+          가족 여행 코스, 지역 복지 혜택 비교처럼 여러 정보를 조사해서 정리할 때도 탁월합니다. 여기에 왼쪽 메뉴의 <strong>예약 작업(Scheduled Tasks)</strong>과 <strong>플러그인(Plugins)</strong>으로 나만의 비서를 업그레이드할 수 있습니다.
+        </p>
+        <div class="bg-slate-900 text-slate-100 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-teal-300">👇 안티그래비티 대화창에 그대로 붙여넣으세요</span>
+            <button type="button" onclick="copyPrompt('prompt-5')" class="px-3.5 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-xs transition flex items-center gap-1.5">
+              <i class="fa-regular fa-copy"></i> 프롬프트 복사하기
+            </button>
+          </div>
+          <pre id="prompt-5" class="whitespace-pre-wrap font-sans text-sm sm:text-base leading-relaxed text-slate-100">부모님과 함께 가는 '경주 1박 2일 힐링 여행 일정표'를 짜줘.
+- 조건: 걷는 거리가 너무 길지 않은 코스, 한식 위주 맛집 추천, 이동 동선이 편한 순서
+- 구성: 시간대별 일정표, 준비물 체크리스트, 예상 경비 요약
+이 내용을 인쇄해서 들고 다닐 수 있도록 깔끔한 '경주_여행일정표.html' 파일로 저장해 줘.</pre>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="bg-teal-50 border border-teal-200 rounded-xl p-4 text-sm text-teal-950">
+            <strong class="block mb-1">⏰ 예약 작업 (Scheduled Tasks)</strong>
+            "매주 월요일 아침 8시에 이번 주 주요 뉴스 요약해 줘"처럼 정해진 시간에 알아서 일하게 설정할 수 있습니다.
+          </div>
+          <div class="bg-teal-50 border border-teal-200 rounded-xl p-4 text-sm text-teal-950">
+            <strong class="block mb-1">🧰 플러그인 (Plugins)</strong>
+            노션(Notion), 캔바(Canva), 구글 슬라이드 등 평소 쓰는 도구들을 연결해 능력을 확장할 수 있습니다.
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 4: 실패 없는 질문 공식 & 트러블슈팅 FAQ (20분) -->
+    <!-- ========================================================= -->
+    <section id="module4" class="soft-card p-6 sm:p-9 space-y-8 scroll-mt-24">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-100 pb-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-800 font-extrabold text-xs mb-2">MODULE 4 · 01:40 ~ 02:00 (20분)</span>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900">4교시. 실패 없는 3단 질문 공식 &amp; Q&amp;A</h3>
+        </div>
+        <span class="text-sm font-bold text-slate-500">핵심 목표: 혼자서도 원하는 결과물 뽑아내기</span>
+      </div>
+
+      <!-- Interactive 3-Step Prompt Builder -->
+      <div class="bg-gradient-to-br from-purple-50 to-blue-50 border-2 border-purple-200 rounded-2xl p-5 sm:p-7 space-y-5">
+        <div>
+          <h4 class="text-xl font-black text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles text-purple-600"></i>
+            <span>나만의 질문(프롬프트) 3단 자동 조립기</span>
+          </h4>
+          <p class="text-sm sm:text-base text-slate-700 mt-1">아래 3칸을 고르거나 직접 적으면 안티그래비티가 가장 잘 알아듣는 요청 문장이 완성됩니다.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white p-4 rounded-xl border border-purple-200 space-y-2">
+            <label for="b-role" class="block text-sm font-black text-purple-800">1단계. 상황 / 역할</label>
+            <select id="b-role" onchange="buildCustomPrompt()" class="w-full p-2.5 rounded-lg border-2 border-slate-200 text-sm font-bold text-slate-800 bg-slate-50">
+              <option value="친절한 동호회 총무로서">친절한 동호회 총무로서</option>
+              <option value="경험 많은 여행 가이드로서">경험 많은 여행 가이드로서</option>
+              <option value="이해하기 쉽게 설명하는 건강 상담사로서">쉬운 건강 정보 안내자로서</option>
+              <option value="꼼꼼한 개인 비서로서">꼼꼼한 개인 비서로서</option>
+            </select>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-purple-200 space-y-2">
+            <label for="b-topic" class="block text-sm font-black text-blue-800">2단계. 원하는 주제 (직접 수정 가능)</label>
+            <input id="b-topic" type="text" oninput="buildCustomPrompt()" value="우리 가족 추석 연휴 모임 안내문" class="w-full p-2.5 rounded-lg border-2 border-slate-200 text-sm font-bold text-slate-800" />
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-purple-200 space-y-2">
+            <label for="b-format" class="block text-sm font-black text-emerald-800">3단계. 완성 파일 형태</label>
+            <select id="b-format" onchange="buildCustomPrompt()" class="w-full p-2.5 rounded-lg border-2 border-slate-200 text-sm font-bold text-slate-800 bg-slate-50">
+              <option value="큰 글씨의 예쁜 웹페이지(HTML) 파일로 저장해 줘.">큰 글씨 웹페이지(HTML)로 저장</option>
+              <option value="한눈에 보는 표가 포함된 문서(MD) 파일로 저장해 줘.">표가 포함된 문서(MD)로 저장</option>
+              <option value="카카오톡으로 바로 보낼 수 있게 짧은 문자 형식으로 써줘.">카톡 전송용 짧은 글로 작성</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-4 border-2 border-purple-300 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-extrabold text-purple-800">✨ 자동 완성된 나의 프롬프트</span>
+            <button type="button" onclick="copyPrompt('custom-prompt-output')" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs sm:text-sm transition flex items-center gap-1.5">
+              <i class="fa-regular fa-copy"></i> 완성된 문장 복사하기
+            </button>
+          </div>
+          <p id="custom-prompt-output" class="text-base font-bold text-slate-900 bg-slate-50 p-3.5 rounded-lg border border-slate-200 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- FAQ Accordion -->
+      <div class="space-y-3">
+        <h4 class="text-xl font-black text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-circle-question text-blue-600"></i>
+          <span>초보자가 가장 자주 묻는 질문 (FAQ TOP 6)</span>
+        </h4>
+
+        <details class="group rounded-2xl border-2 border-slate-200 bg-white p-4 sm:p-5 open:border-blue-300 transition" open>
+          <summary class="font-extrabold text-slate-900 text-base sm:text-lg cursor-pointer list-none flex items-center justify-between gap-3">
+            <span>Q1. 갑자기 AI가 영어로 대답해요! 어떻게 하나요?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition"></i>
+          </summary>
+          <p class="text-slate-700 text-base mt-3 pt-3 border-t border-slate-100">
+            당황하지 마시고 대화창에 <strong>"앞으로는 모든 답변을 쉬운 한국어로 해줘"</strong>라고 한 줄만 입력하시면 바로 한국어로 바뀝니다.
+          </p>
+        </details>
+
+        <details class="group rounded-2xl border-2 border-slate-200 bg-white p-4 sm:p-5 open:border-blue-300 transition">
+          <summary class="font-extrabold text-slate-900 text-base sm:text-lg cursor-pointer list-none flex items-center justify-between gap-3">
+            <span>Q2. 중간에 ‘허용(Allow) / 거절(Deny)’ 팝업이 떴어요!</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition"></i>
+          </summary>
+          <p class="text-slate-700 text-base mt-3 pt-3 border-t border-slate-100">
+            고장이 아니라 안전장치입니다! AI가 내 연습 폴더에 파일을 저장하거나 실행하기 전에 주인에게 허락을 구하는 과정이므로, 내가 부탁한 작업이 맞다면 <strong>[허용(Allow)]</strong>을 눌러주세요.
+          </p>
+        </details>
+
+        <details class="group rounded-2xl border-2 border-slate-200 bg-white p-4 sm:p-5 open:border-blue-300 transition">
+          <summary class="font-extrabold text-slate-900 text-base sm:text-lg cursor-pointer list-none flex items-center justify-between gap-3">
+            <span>Q3. 무료로 계속 쓸 수 있나요? 갑자기 돈이 결제되나요?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition"></i>
+          </summary>
+          <p class="text-slate-700 text-base mt-3 pt-3 border-t border-slate-100">
+            카드를 등록하지 않으면 절대 자동 결제되지 않습니다. 개인 구글 계정 무료 플랜에서도 기본 모델(<strong>Gemini 4 Hydrogen</strong>)로 일상·문서·웹페이지 실습을 충분히 무료로 이용하실 수 있으며, 더 많은 사용량이나 상위 모델이 필요할 때만 유료 요금제를 선택하시면 됩니다.
+          </p>
+        </details>
+
+        <details class="group rounded-2xl border-2 border-slate-200 bg-white p-4 sm:p-5 open:border-blue-300 transition">
+          <summary class="font-extrabold text-slate-900 text-base sm:text-lg cursor-pointer list-none flex items-center justify-between gap-3">
+            <span>Q4. 내 컴퓨터의 중요한 사진이나 문서가 지워질까 봐 걱정돼요.</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition"></i>
+          </summary>
+          <p class="text-slate-700 text-base mt-3 pt-3 border-t border-slate-100">
+            항상 바탕화면에 따로 만든 <strong><code>내_AI_연습장</code></strong> 폴더만 열어서 작업하세요. 지정한 폴더 밖의 파일은 건드리지 않도록 설정되어 있어 안심하고 연습하실 수 있습니다.
+          </p>
+        </details>
+
+        <details class="group rounded-2xl border-2 border-slate-200 bg-white p-4 sm:p-5 open:border-blue-300 transition">
+          <summary class="font-extrabold text-slate-900 text-base sm:text-lg cursor-pointer list-none flex items-center justify-between gap-3">
+            <span>Q5. 만들어진 결과물이 마음에 안 들면 처음부터 다시 해야 하나요?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition"></i>
+          </summary>
+          <p class="text-slate-700 text-base mt-3 pt-3 border-t border-slate-100">
+            아니요! 사람 비서에게 수정 지시하듯 <strong>"배경색을 연한 하늘색으로 바꿔줘"</strong>, <strong>"글씨를 더 크게 키우고 내용을 절반으로 줄여줘"</strong>라고 이어서 말하면 기존 파일을 바로 고쳐줍니다.
+          </p>
+        </details>
+
+        <details class="group rounded-2xl border-2 border-slate-200 bg-white p-4 sm:p-5 open:border-blue-300 transition">
+          <summary class="font-extrabold text-slate-900 text-base sm:text-lg cursor-pointer list-none flex items-center justify-between gap-3">
+            <span>Q6. 오늘 배운 내용을 더 깊게 배우고 싶다면 다음 단계는 무엇인가요?</span>
+            <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition"></i>
+          </summary>
+          <p class="text-slate-700 text-base mt-3 pt-3 border-t border-slate-100">
+            기초에 익숙해지셨다면 CloudBread 쇼케이스의 <a href="lecture-dashboard.html" class="text-blue-700 font-extrabold underline">엑셀·데이터 대시보드 구축 과정</a>이나 <a href="lecture-gay-2026.html" class="text-blue-700 font-extrabold underline">안티그래비티 심화 마스터클래스</a>로 이어서 실력을 키우실 수 있습니다.
+          </p>
+        </details>
+      </div>
+
+      <!-- Instructor Guide (Collapsible) -->
+      <details class="rounded-2xl border-2 border-slate-200 bg-slate-50 p-5 no-print">
+        <summary class="font-extrabold text-slate-700 text-sm sm:text-base cursor-pointer flex items-center gap-2">
+          <i class="fa-solid fa-chalkboard-user text-slate-500"></i>
+          <span>[강사 참고용] 2시간 현장 운영 타임테이블 &amp; 체크리스트 펼치기</span>
+        </summary>
+        <div class="mt-4 pt-4 border-t border-slate-200 text-sm text-slate-700 space-y-2">
+          <p>• <strong>사전 준비:</strong> 교육장 와이파이 지연 대비 Windows(<code>.exe</code>) / macOS(<code>.dmg</code>) 설치 파일 USB 2~3개 준비 권장</p>
+          <p>• <strong>00:00~00:15 (15분):</strong> 챗GPT vs 안티그래비티 비교 + 4대 용어 쉽게 풀기</p>
+          <p>• <strong>00:15~00:40 (25분):</strong> 앱 설치, 구글 로그인, <code>내_AI_연습장</code> 폴더 생성 및 화면 3구역 실습</p>
+          <p>• <strong>00:40~01:40 (60분):</strong> 5대 활용 실습 (시간이 촉박할 경우 <strong>활용 ① 문서 + 활용 ③ 나만의 디지털 명함</strong>을 필수 완료 후 나머지 시연)</p>
+          <p>• <strong>01:40~02:00 (20분):</strong> 3단 질문 조립기로 본인 주제 1개 만들어 보기 + FAQ 질의응답 및 마무리</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4 no-print">
+      <div>
+        <div class="text-xs font-extrabold text-sky-400 mb-1">CLOUD BREAD AI EDUCATION</div>
+        <h3 class="text-xl sm:text-2xl font-black">기관·지자체·복지관 맞춤형 출강 및 교육 문의</h3>
+        <p class="text-sm sm:text-base text-slate-300 mt-1">정우진 대표 (AI Strategist) · 일반인·시니어 눈높이 맞춤 커리큘럼 설계</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href="showcase.html?target=senior" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 transition">
+          ← 쇼케이스로 돌아가기
+        </a>
+        <a href="index.html#inquiry" class="px-5 py-3 rounded-xl bg-blue-500 hover:bg-blue-400 text-white font-extrabold text-sm transition">
+          강의 섭외 문의하기 →
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Popup -->
+  <div id="toast" class="toast-popup bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl font-extrabold text-sm flex items-center gap-2 border border-slate-700">
+    <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+    <span id="toast-msg">프롬프트가 복사되었습니다!</span>
+  </div>
+
+  <script>
+    // 1. Font Size Controller (with localStorage)
+    function setFontSize(px, btn) {
+      document.documentElement.style.fontSize = px + 'px';
+      localStorage.setItem('agy_basic_font_px', px);
+      document.querySelectorAll('.font-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    // 2. OS Switcher for Install Guide
+    function switchOS(os, btn) {
+      document.querySelectorAll('.os-tab').forEach(b => {
+        b.classList.remove('active');
+        b.classList.add('bg-white', 'text-slate-700');
+      });
+      btn.classList.add('active');
+      btn.classList.remove('bg-white', 'text-slate-700');
+
+      const step1 = document.getElementById('os-step-1');
+      const step2 = document.getElementById('os-step-2');
+      if (os === 'win') {
+        step1.innerHTML = '위 파란색 버튼을 눌러 <strong>Windows용(.exe)</strong> 설치 파일을 다운로드합니다. (현장 USB 파일 사용 가능)';
+        step2.innerHTML = '내려받은 <code>.exe</code> 파일을 더블클릭하고, 안내에 따라 <strong>[다음] → [설치]</strong>를 누릅니다.';
+      } else {
+        step1.innerHTML = '위 파란색 버튼을 눌러 <strong>macOS용(.dmg)</strong> 설치 파일을 다운로드합니다.';
+        step2.innerHTML = '내려받은 <code>.dmg</code> 파일을 열고, <strong>Antigravity 아이콘을 응용 프로그램(Applications) 폴더로 끌어다</strong> 놓습니다.';
+      }
+    }
+
+    // 3. Install Progress Bar
+    function updateInstallProgress() {
+      const boxes = document.querySelectorAll('.install-cb');
+      const checked = Array.from(boxes).filter(cb => cb.checked).length;
+      const total = boxes.length;
+      const pct = Math.round((checked / total) * 100);
+      document.getElementById('install-progress-bar').style.width = pct + '%';
+      const txt = document.getElementById('install-progress-text');
+      txt.textContent = checked === total
+        ? `🎉 ${checked} / ${total} 완료 (100% 준비 끝!)`
+        : `${checked} / ${total} 완료 (${pct}%)`;
+    }
+
+    // 4. Interactive UI Zone Guide
+    const uiZones = {
+      1: {
+        title: '📂 구역 ① 왼쪽 메뉴바 상세 안내',
+        desc: '<strong>New Conversation(새 대화)</strong>을 누르면 새로운 주제로 깔끔하게 시작할 수 있고, <strong>Projects(프로젝트)</strong>에서 내가 열어둔 <code>내_AI_연습장</code> 폴더를 확인할 수 있습니다. 아래쪽 <strong>Settings(설정)</strong>에서는 사용하는 AI 모델이나 안전 권한을 바꿀 수 있습니다.'
+      },
+      2: {
+        title: '💬 구역 ② 가운데 대화창 상세 안내',
+        desc: '카카오톡처럼 편안하게 한국어로 부탁을 적는 곳입니다. 사진이나 PDF, 엑셀 파일을 마우스로 끌어다 놓으면 AI가 내용을 직접 읽고 정리해 줍니다. 오늘 실습의 <strong>[프롬프트 복사하기]</strong> 내용을 여기에 붙여넣으세요!'
+      },
+      3: {
+        title: '✨ 구역 ③ 오른쪽 결과 영역 상세 안내',
+        desc: 'AI 비서가 새로 만든 파일 목록, 수정된 내용, 요약 보고서를 한눈에 확인할 수 있는 공간입니다. 만들어진 <code>.html</code> 파일은 내 연습 폴더에서 더블클릭하면 바로 인터넷 창으로 열립니다.'
+      }
+    };
+
+    function selectUiZone(num, btn) {
+      document.querySelectorAll('.ui-zone-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const info = uiZones[num];
+      document.getElementById('ui-zone-detail').innerHTML =
+        `<div class="font-black text-blue-800 text-base mb-1">${info.title}</div><p class="text-base leading-relaxed">${info.desc}</p>`;
+    }
+
+    // 5. Custom 3-Step Prompt Builder
+    function buildCustomPrompt() {
+      const role = document.getElementById('b-role').value;
+      const topic = document.getElementById('b-topic').value.trim() || '우리 모임 안내문';
+      const format = document.getElementById('b-format').value;
+      document.getElementById('custom-prompt-output').textContent =
+        `${role} '${topic}' 내용을 이해하기 쉽고 따뜻한 말투로 작성해 줘. 이 결과를 ${format}`;
+    }
+
+    // 6. One-Click Copy & Toast
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    function copyPrompt(elementId) {
+      const text = document.getElementById(elementId).innerText.trim();
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('복사 완료! 안티그래비티 대화창에 붙여넣기(Ctrl+V)하세요.');
+      }).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('복사 완료! 안티그래비티 대화창에 붙여넣기(Ctrl+V)하세요.');
+      });
+    }
+
+    // Init on load
+    document.addEventListener('DOMContentLoaded', () => {
+      buildCustomPrompt();
+      const savedPx = localStorage.getItem('agy_basic_font_px');
+      if (savedPx) {
+        const pxNum = parseInt(savedPx, 10);
+        if ([15, 16, 18, 20].includes(pxNum)) {
+          document.documentElement.style.fontSize = pxNum + 'px';
+          const btns = document.querySelectorAll('.font-btn');
+          const idxMap = { 15: 0, 16: 1, 18: 2, 20: 3 };
+          btns.forEach(b => b.classList.remove('active'));
+          if (btns[idxMap[pxNum]]) btns[idxMap[pxNum]].classList.add('active');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

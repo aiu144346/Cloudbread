@@ -603,6 +603,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 ${target === 'senior' ? `
                     <div style="margin-top:2.2rem; display:flex; flex-direction:column; gap:1.4rem;">
+                        <!-- 🌟 NEW 일반인·시니어 기초 강좌 피처드 배너: 구글 안티그래비티 설치부터 활용까지 -->
+                        <div style="background:linear-gradient(135deg, #FFFFFF 0%, #EFF6FF 55%, #ECFDF5 100%); border-radius:22px; padding:1.9rem 2.2rem; border:2.5px solid #2563EB; box-shadow:0 14px 32px rgba(37, 99, 235, 0.14); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.4rem;">
+                            <div style="flex:1; min-width:270px;">
+                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                                    <span style="background:#2563EB; color:#FFFFFF; font-size:0.8rem; font-weight:800; padding:5px 13px; border-radius:9999px;">🌟 NEW · 일반인·시니어 2시간 표준 기초 강좌</span>
+                                    <span style="background:#ECFDF5; color:#047857; font-size:0.8rem; font-weight:800; padding:5px 12px; border-radius:9999px; border:1px solid #A7F3D0;">🔍 글자 크기 조절(A+) · 화이트 클린 테마</span>
+                                </div>
+                                <h4 style="font-size:1.45rem; font-weight:900; color:#0F172A; margin:0 0 8px 0; letter-spacing:-0.02em;">
+                                    구글 안티그래비티(Google Antigravity) 설치부터 일상·업무 활용까지
+                                </h4>
+                                <p style="font-size:0.95rem; color:#334155; line-height:1.65; margin:0;">
+                                    코딩 0%! 챗GPT와의 차이점 이해 → 5분 설치 체크리스트 &amp; 첫 화면 3구역 정복 → 문서·파일요약·나만의 디지털 명함 웹페이지·회비 정산표·여행 일정표 원클릭 복사 실습 &amp; 3단 질문 조립기까지 한 번에 완성
+                                </p>
+                            </div>
+                            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                                <a href="lecture-antigravity-basic.html" style="background:linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color:#FFFFFF; font-weight:900; font-size:0.98rem; padding:14px 24px; border-radius:14px; text-decoration:none; display:inline-flex; align-items:center; gap:8px; box-shadow:0 8px 20px rgba(37, 99, 235, 0.3); transition:all 0.2s; white-space:nowrap;">
+                                    <i class="fa-solid fa-rocket"></i> 기초 강좌 포털 입장하기 →
+                                </a>
+                            </div>
+                        </div>
+
                         <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:0.8rem; border-bottom: 2px solid #F1F5F9; padding-bottom: 1rem;">
                             <div>
                                 <span style="background:#EEF2FF; color:#4F46E5; font-size:0.82rem; font-weight:800; padding:5px 14px; border-radius:9999px; display:inline-block; margin-bottom:6px; border:1px solid #C7D2FE;">
