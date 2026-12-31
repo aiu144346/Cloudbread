@@ -618,8 +618,11 @@ document.addEventListener("DOMContentLoaded", () => {
                                 </p>
                             </div>
                             <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-                                <a href="lecture-antigravity-basic.html" style="background:linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color:#FFFFFF; font-weight:900; font-size:0.98rem; padding:14px 24px; border-radius:14px; text-decoration:none; display:inline-flex; align-items:center; gap:8px; box-shadow:0 8px 20px rgba(37, 99, 235, 0.3); transition:all 0.2s; white-space:nowrap;">
-                                    <i class="fa-solid fa-rocket"></i> 기초 강좌 포털 입장하기 →
+                                <a href="lecture-antigravity-basic-slides.html" style="background:linear-gradient(135deg, #F59E0B 0%, #D97706 100%); color:#FFFFFF; font-weight:900; font-size:0.95rem; padding:14px 22px; border-radius:14px; text-decoration:none; display:inline-flex; align-items:center; gap:8px; box-shadow:0 8px 20px rgba(217, 119, 6, 0.28); transition:all 0.2s; white-space:nowrap;">
+                                    <i class="fa-solid fa-pencil"></i> 인터랙티브 스케치 슬라이드 ▶
+                                </a>
+                                <a href="lecture-antigravity-basic.html" style="background:linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); color:#FFFFFF; font-weight:900; font-size:0.95rem; padding:14px 22px; border-radius:14px; text-decoration:none; display:inline-flex; align-items:center; gap:8px; box-shadow:0 8px 20px rgba(37, 99, 235, 0.28); transition:all 0.2s; white-space:nowrap;">
+                                    <i class="fa-solid fa-rocket"></i> 기초 강좌 포털 입장 →
                                 </a>
                             </div>
                         </div>

@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>구글 안티그래비티 기초 강좌 · 인터랙티브 스케치 프레젠테이션 | CLOUD BREAD</title>
+  <meta name="description" content="모눈종이 연필 스케치 스타일의 인터랙티브 HTML 프레젠테이션. 구글 안티그래비티 설치부터 5대 활용 영역까지 실시간 연필 드로잉, 라이브 판서, 원클릭 프롬프트 복사를 지원합니다." />
+  <link rel="canonical" href="https://www.cloudbread.me/lecture-antigravity-basic-slides.html" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&family=Gaegu:wght@400;700&display=swap" rel="stylesheet" />
+  <!-- GSAP & Rough.js (Verified via Context7 MCP) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://unpkg.com/roughjs@4.6.6/bundled/rough.js"></script>
+
+  <style>
+    :root {
+      --grid-size: 26px;
+      --grid-color: #E2E8F0;
+      --ink: #27272A;
+      --ink-soft: #52525B;
+      --paper: #FDFDFB;
+      --hl-yellow: rgba(253, 224, 71, 0.55);
+      --hl-blue: rgba(147, 197, 253, 0.5);
+      --hl-green: rgba(134, 239, 172, 0.5);
+      --scale-font: 1;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #E5E7EB;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      color: var(--ink);
+      word-break: keep-all;
+      user-select: none;
+    }
+
+    .font-hand {
+      font-family: 'Gaegu', 'Pretendard', cursive;
+    }
+
+    /* Graph Paper Deck Stage */
+    #stage-wrap {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 58px 14px 56px 14px;
+      position: relative;
+    }
+
+    #deck-canvas {
+      position: relative;
+      width: min(1240px, 100%);
+      height: min(720px, 100%);
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+      background-size: var(--grid-size) var(--grid-size);
+      border-radius: 22px;
+      border: 6px solid #F1F5F9;
+      box-shadow:
+        0 24px 60px rgba(15, 23, 42, 0.16),
+        inset 0 0 0 1.5px #CBD5E1;
+      overflow: hidden;
+      font-size: calc(16px * var(--scale-font));
+    }
+
+    /* Slide Base */
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 36px 48px;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      overflow-y: auto;
+      opacity: 0;
+    }
+    .slide.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* Multiply Blend for Cross-Hatching Ink Illustrations */
+    .ink-art {
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      user-select: none;
+      filter: contrast(1.12);
+    }
+
+    /* Hand-drawn Highlight Marker */
+    .hl-yellow {
+      background: linear-gradient(104deg, transparent 0.5%, var(--hl-yellow) 2.5%, var(--hl-yellow) 96%, transparent 99%);
+      padding: 0 6px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+    .hl-blue {
+      background: linear-gradient(104deg, transparent 0.5%, var(--hl-blue) 2.5%, var(--hl-blue) 96%, transparent 99%);
+      padding: 0 6px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+    .hl-green {
+      background: linear-gradient(104deg, transparent 0.5%, var(--hl-green) 2.5%, var(--hl-green) 96%, transparent 99%);
+      padding: 0 6px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    /* Sketch Box & Tag Styles matching Attached Images */
+    .sketch-card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 2.2px solid #27272A;
+      border-radius: 18px 22px 16px 20px / 20px 16px 22px 18px;
+      box-shadow: 4px 5px 0 rgba(39, 39, 42, 0.12);
+    }
+
+    .sketch-tag-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .sketch-tag-row:hover {
+      transform: translateX(8px);
+    }
+
+    .tag-pill {
+      position: relative;
+      width: 96px;
+      height: 52px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-left: 12px;
+      font-weight: 800;
+      font-size: 1.35em;
+      color: #27272A;
+    }
+
+    /* Vertical Plan Tab matching Image 2 */
+    .vertical-plan-tab {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      border: 2.5px solid #27272A;
+      border-left: none;
+      border-radius: 0 22px 22px 0;
+      padding: 26px 14px;
+      background: rgba(255, 255, 255, 0.85);
+      font-size: 1.9em;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      box-shadow: 3px 4px 0 rgba(39, 39, 42, 0.1);
+    }
+
+    /* Flip Card for Terms */
+    .flip-card {
+      perspective: 900px;
+      cursor: pointer;
+      height: 175px;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-front, .flip-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+      background: #FEF9C3;
+      border: 2.5px solid #27272A;
+    }
+
+    /* Floating Animated Pencil */
+    #pencil-actor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 120px;
+      height: 120px;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0;
+      transform-origin: 0% 100%;
+      filter: drop-shadow(4px 8px 6px rgba(0, 0, 0, 0.22));
+    }
+
+    /* Live Draw Canvas Overlay */
+    #draw-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 55;
+      pointer-events: none;
+    }
+    #draw-canvas.drawing {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+
+    /* Top & Bottom Chrome */
+    .toolbar-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 18px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-color: #CBD5E1;
+    }
+    #top-bar { top: 0; border-bottom: 1.5px solid #CBD5E1; }
+    #bottom-bar { bottom: 0; border-top: 1.5px solid #CBD5E1; }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #1E293B;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ctrl-btn:hover { background: #F1F5F9; border-color: #94A3B8; }
+    .ctrl-btn.active { background: #1E293B; color: #FFFFFF; border-color: #1E293B; }
+
+    /* Prompt Box inside Slide */
+    .prompt-box {
+      background: #1E293B;
+      color: #F8FAFC;
+      border-radius: 16px;
+      padding: 16px 20px;
+      border: 2.5px solid #0F172A;
+      box-shadow: 5px 6px 0 rgba(15, 23, 42, 0.16);
+      user-select: text;
+    }
+
+    /* Overview Grid Modal */
+    #overview-modal, #card-preview-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    #overview-modal.open, #card-preview-modal.open {
+      display: flex;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 20px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 800;
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Mobile Responsive Tweaks */
+    @media (max-width: 768px) {
+      #stage-wrap { padding: 54px 6px 54px 6px; }
+      .slide { padding: 20px 18px; justify-content: flex-start; }
+      #deck-canvas { border-radius: 14px; border-width: 3px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Presenter Toolbar -->
+  <header id="top-bar" class="toolbar-bar">
+    <div class="flex items-center gap-2">
+      <a href="lecture-antigravity-basic.html" class="ctrl-btn no-underline">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span class="hidden sm:inline">강좌 포털</span>
+      </a>
+      <span class="font-extrabold text-sm text-slate-800 hidden md:inline">
+        ✏️ 구글 안티그래비티 기초 강좌 <span class="text-slate-400 font-semibold">| Graph Paper Sketch Deck</span>
+      </span>
+    </div>
+
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <!-- Font Scale -->
+      <button type="button" class="ctrl-btn" onclick="adjustScale(-0.08)" title="글자 작게">A-</button>
+      <button type="button" class="ctrl-btn" onclick="adjustScale(0.08)" title="글자 크게">A+</button>
+
+      <!-- Replay Drawing -->
+      <button type="button" class="ctrl-btn" onclick="replayCurrentSlide()" title="연필 애니메이션 다시 그리기 (R)">
+        <i class="fa-solid fa-rotate-right"></i>
+        <span class="hidden sm:inline">다시 그리기</span>
+      </button>
+
+      <!-- Live Draw Mode -->
+      <button type="button" id="btn-draw" class="ctrl-btn" onclick="toggleDrawMode()" title="라이브 연필 판서 (D)">
+        <i class="fa-solid fa-pencil"></i>
+        <span class="hidden sm:inline">판서(D)</span>
+      </button>
+      <div id="draw-palette" class="hidden items-center gap-1 bg-slate-100 px-2 py-1 rounded-lg border border-slate-300">
+        <button type="button" onclick="setPen('pencil')" class="w-5 h-5 rounded-full bg-zinc-800 border-2 border-white shadow" title="흑연 연필"></button>
+        <button type="button" onclick="setPen('red')" class="w-5 h-5 rounded-full bg-rose-600 border-2 border-white shadow" title="빨간 첨삭펜"></button>
+        <button type="button" onclick="setPen('yellow')" class="w-5 h-5 rounded-full bg-amber-300 border-2 border-white shadow" title="형광펜"></button>
+        <button type="button" onclick="clearDrawing()" class="text-xs font-extrabold text-slate-700 px-1.5 hover:text-rose-600" title="지우기 (C)">지움</button>
+      </div>
+
+      <!-- Sound Toggle -->
+      <button type="button" id="btn-sound" class="ctrl-btn active" onclick="toggleSound()" title="연필 사각거림 효과음 ON/OFF">
+        <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+        <span class="hidden md:inline">연필소리</span>
+      </button>
+
+      <!-- Grid Overview -->
+      <button type="button" class="ctrl-btn" onclick="toggleOverview()" title="전체 슬라이드 목차 (G)">
+        <i class="fa-solid fa-grip"></i>
+        <span class="hidden sm:inline">목차</span>
+      </button>
+
+      <!-- Fullscreen -->
+      <button type="button" class="ctrl-btn" onclick="toggleFullscreen()" title="전체화면 (F)">
+        <i class="fa-solid fa-expand"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main id="stage-wrap">
+    <div id="deck-canvas">
+      <!-- Live Drawing Overlay Canvas -->
+      <canvas id="draw-canvas"></canvas>
+
+      <!-- ======================================================= -->
+      <!-- SLIDE 1: 표지 (첨부 이미지 1 레이아웃 완벽 재현) -->
+      <!-- ======================================================= -->
+      <section class="slide active" data-title="표지 · 구글 안티그래비티 기초 강좌">
+        <!-- Left Cross-Hatching Stationery Illustration -->
+        <img src="assets/images/sketch_cover_left.jpg" alt="문구류 스케치" class="ink-art absolute left-0 top-0 h-full w-auto max-w-[30%] object-contain object-left hidden sm:block" />
+
+        <!-- Hand-drawn Doodles (AI, +, -, Atom) matching Image 1 -->
+        <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1200 700" preserveAspectRatio="none">
+          <!-- AI doodle top-left-center -->
+          <text x="415" y="135" class="font-hand" font-size="56" font-weight="700" fill="#27272A" transform="rotate(-6 415 135)">AI</text>
+          <!-- Plus & Minus doodles -->
+          <path data-draw="true" d="M318 228 L318 268 M298 248 L338 248" stroke="#27272A" stroke-width="4" stroke-linecap="round" fill="none" />
+          <path data-draw="true" d="M278 360 L328 360" stroke="#27272A" stroke-width="5" stroke-linecap="round" fill="none" />
+          <!-- Atom doodle bottom-left-center -->
+          <g transform="translate(425 565)" stroke="#27272A" stroke-width="1.8" fill="none">
+            <ellipse rx="30" ry="12" transform="rotate(30)" />
+            <ellipse rx="30" ry="12" transform="rotate(-30)" />
+            <ellipse rx="30" ry="12" transform="rotate(90)" />
+            <circle r="3.5" fill="#27272A" />
+          </g>
+          <!-- Double Hand-drawn Underline under Title (Animated by Pencil!) -->
+          <path data-draw="true" data-duration="0.9" d="M510 342 Q760 335 1085 342" stroke="#27272A" stroke-width="2.6" stroke-linecap="round" fill="none" />
+          <path data-draw="true" data-duration="0.7" d="M615 352 Q815 348 995 352" stroke="#52525B" stroke-width="1.8" stroke-linecap="round" fill="none" />
+        </svg>
+
+        <!-- Bottom-Right Cross-hatching Pencils Decoration (SVG) -->
+        <svg class="absolute right-0 bottom-0 w-56 h-44 pointer-events-none hidden sm:block" viewBox="0 0 240 180">
+          <g stroke="#27272A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="#FDFDFB">
+            <!-- Upper mechanical pencil -->
+            <path d="M245 45 L110 118 L92 135 L118 132 L245 72 Z" />
+            <path d="M92 135 L82 141" stroke-width="3.5" />
+            <path d="M126 110 L136 123 M145 100 L155 114 M165 89 L175 103 M185 78 L195 92" stroke-width="1.5" />
+            <!-- Lower wooden pencil -->
+            <path d="M245 105 L165 152 L145 168 L173 166 L245 130 Z" />
+            <path d="M145 168 L136 173" stroke-width="4" />
+            <path d="M180 144 L189 158 M198 134 L207 148" stroke-width="1.5" />
+          </g>
+        </svg>
+
+        <!-- Main Title Area (Right-Center matching Image 1) -->
+        <div class="relative z-10 sm:ml-[34%] max-w-2xl text-center space-y-5">
+          <div class="inline-block px-4 py-1 rounded-full border-2 border-zinc-800 bg-white/90 text-xs font-extrabold tracking-wide anim-text">
+            🌟 일반인 · 시니어 눈높이 2시간 표준 기초 과정
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-black text-zinc-900 tracking-tight leading-tight anim-text">
+            구글 안티그래비티<br />
+            <span class="hl-yellow">설치부터 활용까지</span>
+          </h1>
+          <p class="text-lg sm:text-2xl font-semibold text-zinc-600 pt-3 anim-text">
+            코딩 0% · 내 컴퓨터 속 만능 AI 비서 첫걸음
+          </p>
+          <div class="pt-4 text-sm sm:text-base text-zinc-600 space-y-1 anim-text">
+            <p class="font-bold text-zinc-800">강사: 정우진 대표 (CLOUD BREAD · AI Strategist)</p>
+            <p>권장 시간: 120분 (4교시) · 준비물: 노트북 &amp; 구글 계정</p>
+          </div>
+          <div class="pt-2 anim-text">
+            <button type="button" onclick="nextSlide()" class="px-6 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-700 text-white font-extrabold text-sm sm:text-base shadow-md transition inline-flex items-center gap-2">
+              <span>스케치 수업 시작하기</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- SLIDE 2: 오늘의 플랜 (첨부 이미지 2 레이아웃 완벽 재현) -->
+      <!-- ======================================================= -->
+      <section class="slide" data-title="오늘의 플랜 · 4교시 로드맵">
+        <div class="w-full h-full grid grid-cols-1 md:grid-cols-12 items-center gap-6 relative">
+          <!-- Left: Stack of Books Cross-Hatching Art -->
+          <div class="md:col-span-4 flex flex-col items-center justify-end h-full pb-4">
+            <img src="assets/images/sketch_books_stack.jpg" alt="책 더미 스케치" class="ink-art w-64 sm:w-80 max-w-full object-contain" />
+            <p class="font-hand text-xl text-zinc-600 mt-1">각 번호를 누르면 바로 이동해요!</p>
+          </div>
+
+          <!-- Center: Vertical "Plan" Rounded Tab -->
+          <div class="md:col-span-2 hidden md:flex items-center justify-center">
+            <div class="vertical-plan-tab anim-text">Plan</div>
+          </div>
+
+          <!-- Right: 01~04 Stitched Label Tags (Clickable Jump) -->
+          <div class="md:col-span-6 space-y-5">
+            <div class="sketch-tag-row anim-text" onclick="goToSlide(2)">
+              <div class="tag-pill">
+                <svg class="absolute inset-0 w-full h-full" viewBox="0 0 110 58">
+                  <path data-draw="true" data-duration="0.45" d="M22 4 L98 4 Q105 4 105 11 L105 47 Q105 54 98 54 L22 54 L6 29 Z" fill="#FFFFFF" stroke="#27272A" stroke-width="2.4" />
+                  <path d="M24 9 L96 9 Q100 9 100 13 L100 45 Q100 49 96 49 L24 49 L12 29 Z" fill="none" stroke="#71717A" stroke-width="1.3" stroke-dasharray="4 3" />
+                  <circle cx="19" cy="29" r="3" fill="none" stroke="#27272A" stroke-width="1.8" />
+                </svg>
+                <span class="relative z-10">01</span>
+              </div>
+              <div>
+                <div class="text-xl sm:text-2xl font-black text-zinc-900">개념 잡기 <span class="text-sm font-bold text-zinc-500">(15분)</span></div>
+                <div class="text-sm sm:text-base text-zinc-600">챗GPT와 무엇이 다른가요? &amp; 쉬운 용어 4선</div>
+              </div>
+            </div>
+
+            <div class="sketch-tag-row anim-text" onclick="goToSlide(4)">
+              <div class="tag-pill">
+                <svg class="absolute inset-0 w-full h-full" viewBox="0 0 110 58">
+                  <path data-draw="true" data-duration="0.45" d="M22 4 L98 4 Q105 4 105 11 L105 47 Q105 54 98 54 L22 54 L6 29 Z" fill="#FFFFFF" stroke="#27272A" stroke-width="2.4" />
+                  <path d="M24 9 L96 9 Q100 9 100 13 L100 45 Q100 49 96 49 L24 49 L12 29 Z" fill="none" stroke="#71717A" stroke-width="1.3" stroke-dasharray="4 3" />
+                  <circle cx="19" cy="29" r="3" fill="none" stroke="#27272A" stroke-width="1.8" />
+                </svg>
+                <span class="relative z-10">02</span>
+              </div>
+              <div>
+                <div class="text-xl sm:text-2xl font-black text-zinc-900">5분 설치 &amp; 첫 화면 <span class="text-sm font-bold text-zinc-500">(25분)</span></div>
+                <div class="text-sm sm:text-base text-zinc-600">데스크톱 앱 설치 체크리스트 · 화면 3구역 · 안전 수칙</div>
+              </div>
+            </div>
+
+            <div class="sketch-tag-row anim-text" onclick="goToSlide(7)">
+              <div class="tag-pill">
+                <svg class="absolute inset-0 w-full h-full" viewBox="0 0 110 58">
+                  <path data-draw="true" data-duration="0.45" d="M22 4 L98 4 Q105 4 105 11 L105 47 Q105 54 98 54 L22 54 L6 29 Z" fill="#FEF9C3" stroke="#27272A" stroke-width="2.4" />
+                  <path d="M24 9 L96 9 Q100 9 100 13 L100 45 Q100 49 96 49 L24 49 L12 29 Z" fill="none" stroke="#71717A" stroke-width="1.3" stroke-dasharray="4 3" />
+                  <circle cx="19" cy="29" r="3" fill="none" stroke="#27272A" stroke-width="1.8" />
+                </svg>
+                <span class="relative z-10">03</span>
+              </div>
+              <div>
+                <div class="text-xl sm:text-2xl font-black text-zinc-900"><span class="hl-yellow">5대 핵심 활용 실습</span> <span class="text-sm font-bold text-zinc-500">(60분)</span></div>
+                <div class="text-sm sm:text-base text-zinc-600">문서 · 파일요약 · 디지털 명함 · 회비 정산 · 여행 일정</div>
+              </div>
+            </div>
+
+            <div class="sketch-tag-row anim-text" onclick="goToSlide(13)">
+              <div class="tag-pill">
+                <svg class="absolute inset-0 w-full h-full" viewBox="0 0 110 58">
+                  <path data-draw="true" data-duration="0.45" d="M22 4 L98 4 Q105 4 105 11 L105 47 Q105 54 98 54 L22 54 L6 29 Z" fill="#FFFFFF" stroke="#27272A" stroke-width="2.4" />
+                  <path d="M24 9 L96 9 Q100 9 100 13 L100 45 Q100 49 96 49 L24 49 L12 29 Z" fill="none" stroke="#71717A" stroke-width="1.3" stroke-dasharray="4 3" />
+                  <circle cx="19" cy="29" r="3" fill="none" stroke="#27272A" stroke-width="1.8" />
+                </svg>
+                <span class="relative z-10">04</span>
+              </div>
+              <div>
+                <div class="text-xl sm:text-2xl font-black text-zinc-900">질문 공식 &amp; FAQ <span class="text-sm font-bold text-zinc-500">(20분)</span></div>
+                <div class="text-sm sm:text-base text-zinc-600">3단 프롬프트 자동 조립기 &amp; 초보자 Q&amp;A</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- SLIDE 3: 1교시 · 챗GPT vs 구글 안티그래비티 -->
+      <!-- ======================================================= -->
+      <section class="slide" data-title="1교시 · 챗GPT vs 안티그래비티">
+        <div class="space-y-6">
+          <div class="flex items-end justify-between border-b-2 border-zinc-800 pb-3">
+            <div>
+              <span class="font-hand text-xl font-bold text-blue-700">MODULE 01 · 개념 잡기 (15분)</span>
+              <h2 class="text-2xl sm:text-4xl font-black text-zinc-900">챗GPT와 무엇이 다른가요?</h2>
+            </div>
+            <svg class="w-40 h-8 hidden sm:block" viewBox="0 0 180 32">
+              <path data-draw="true" data-duration="0.7" d="M6 22 Q90 6 174 20" stroke="#2563EB" stroke-width="3" fill="none" stroke-linecap="round" />
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            <div class="sketch-card p-6 space-y-3 anim-text">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl">💬</span>
+                <div>
+                  <h3 class="text-xl font-black text-zinc-800">기존 웹 채팅 AI (챗GPT 등)</h3>
+                  <p class="font-hand text-lg text-zinc-500">“전화로 조언해 주는 친절한 상담원”</p>
+                </div>
+              </div>
+              <ul class="space-y-2.5 text-base text-zinc-700 pt-2">
+                <li>• 글은 잘 써주지만 <strong>직접 복사해서 붙여넣어야</strong> 해요.</li>
+                <li>• 내 컴퓨터 폴더 속 여러 파일을 한꺼번에 읽고 정리하기 어려워요.</li>
+                <li>• 웹페이지를 부탁해도 코드만 화면에 보여주고 끝나요.</li>
+              </ul>
+            </div>
+
+            <div class="sketch-card p-6 space-y-3 bg-yellow-50/70 border-zinc-900 anim-text relative">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl">🚀</span>
+                <div>
+                  <h3 class="text-xl font-black text-zinc-950"><span class="hl-yellow">구글 안티그래비티 (Antigravity)</span></h3>
+                  <p class="font-hand text-lg text-blue-800 font-bold">“내 옆에서 직접 파일을 만들어 주는 손발 달린 비서”</p>
+                </div>
+              </div>
+              <ul class="space-y-2.5 text-base text-zinc-900 pt-2 font-medium">
+                <li>• 내 컴퓨터 <strong>폴더 안에 문서·표·웹페이지를 직접 저장</strong>해요!</li>
+                <li>• 폴더 안 여러 문서를 스스로 읽고 비교·요약해 줘요.</li>
+                <li>• <strong>개인 구글 계정 무료 플랜(Gemini 4 Hydrogen)</strong>으로 바로 시작!</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-4 pt-1 anim-text">
+            <img src="assets/images/sketch_ai_laptop.jpg" alt="AI 노트북 스케치" class="ink-art h-28 object-contain hidden sm:block" />
+            <div class="sketch-card px-5 py-3 bg-blue-50/80 text-sm sm:text-base font-bold text-zinc-800">
+              💡 오늘 기억할 한 문장: <span class="hl-blue">“말만 하는 AI”에서 “내 컴퓨터에서 직접 일하는 AI”로!</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- SLIDE 4: 1교시 · 어려운 영어 용어 4선 (플립 카드) -->
+      <!-- ======================================================= -->
+      <section class="slide" data-title="1교시 · 쉬운 용어 4선">
+        <div class="space-y-6">
+          <div>
+            <span class="font-hand text-xl font-bold text-blue-700">MODULE 01 · 두려움 없애기</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-zinc-900">어려운 영어 단어, <span class="hl-green">딱 4가지만</span> 쉽게 알면 끝!</h2>
+            <p class="text-sm sm:text-base text-zinc-600 mt-1">👇 각 스케치 카드를 클릭해 쉬운 한국어 뜻을 뒤집어 확인해 보세요.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="flip-card anim-text" onclick="this.classList.toggle('flipped'); playPencilTick()">
+              <div class="flip-inner">
+                <div class="flip-front sketch-card">
+                  <span class="text-3xl mb-2">📂</span>
+                  <div class="text-xl font-black text-zinc-900">Workspace</div>
+                  <div class="text-xs text-zinc-500 mt-1">워크스페이스</div>
+                  <span class="mt-3 text-xs font-bold text-blue-700">눌러서 뜻 보기 ↻</span>
+                </div>
+                <div class="flip-back">
+                  <div class="text-xl font-black text-zinc-900 mb-1">📂 작업 폴더</div>
+                  <p class="text-sm text-zinc-800">AI 비서가 일할 수 있게 열어주는 내 컴퓨터의 전용 폴더</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flip-card anim-text" onclick="this.classList.toggle('flipped'); playPencilTick()">
+              <div class="flip-inner">
+                <div class="flip-front sketch-card">
+                  <span class="text-3xl mb-2">🗣️</span>
+                  <div class="text-xl font-black text-zinc-900">Prompt</div>
+                  <div class="text-xs text-zinc-500 mt-1">프롬프트</div>
+                  <span class="mt-3 text-xs font-bold text-blue-700">눌러서 뜻 보기 ↻</span>
+                </div>
+                <div class="flip-back">
+                  <div class="text-xl font-black text-zinc-900 mb-1">🗣️ 부탁하기</div>
+                  <p class="text-sm text-zinc-800">AI 비서에게 해달라고 한국어로 적는 요청 문장</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flip-card anim-text" onclick="this.classList.toggle('flipped'); playPencilTick()">
+              <div class="flip-inner">
+                <div class="flip-front sketch-card">
+                  <span class="text-3xl mb-2">📄</span>
+                  <div class="text-xl font-black text-zinc-900">Artifact</div>
+                  <div class="text-xs text-zinc-500 mt-1">아티팩트</div>
+                  <span class="mt-3 text-xs font-bold text-blue-700">눌러서 뜻 보기 ↻</span>
+                </div>
+                <div class="flip-back">
+                  <div class="text-xl font-black text-zinc-900 mb-1">📄 완성 결과물</div>
+                  <p class="text-sm text-zinc-800">AI가 만들어서 저장해 준 보고서·표·웹페이지</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flip-card anim-text" onclick="this.classList.toggle('flipped'); playPencilTick()">
+              <div class="flip-inner">
+                <div class="flip-front sketch-card">
+                  <span class="text-3xl mb-2">🧰</span>
+                  <div class="text-xl font-black text-zinc-900">Plugin</div>
+                  <div class="text-xs text-zinc-500 mt-1">플러그인</div>
+                  <span class="mt-3 text-xs font-bold text-blue-700">눌러서 뜻 보기 ↻</span>
+                </div>
+                <div class="flip-back">
+                  <div class="text-xl font-black text-zinc-900 mb-1">🧰 확장 도구함</div>
+                  <p class="text-sm text-zinc-800">노션·캔바·슬라이드 등 추가 능력을 켜는 도구</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <svg class="w-full h-7" viewBox="0 0 900 28">
+            <path data-draw="true" data-duration="0.8" d="M20 14 Q450 2 880 16" stroke="#27272A" stroke-width="2" stroke-dasharray="7 6" fill="none" />
+          </svg>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- SLIDE 5: 2교시 · 5분 컷 설치 체크리스트 -->
+      <!-- ======================================================= -->
+      <section class="slide" data-title="2교시 · 5분 설치 체크리스트">
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-hand text-xl font-bold text-emerald-700">MODULE 02 · 5분 설치 (25분)</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-zinc-900">구글 안티그래비티 앱 설치 체크리스트</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="os-win" onclick="switchOS('win')" class="ctrl-btn active"><i class="fa-brands fa-windows"></i> 윈도우</button>
+              <button type="button" id="os-mac" onclick="switchOS('mac')" class="ctrl-btn"><i class="fa-brands fa-apple"></i> 맥북</button>
+              <a href="https://antigravity.google/download" target="_blank" rel="noopener noreferrer" class="ctrl-btn !bg-blue-600 !text-white !border-blue-600 no-underline">
+                공식 다운로드 ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Progress -->
+          <div class="flex items-center gap-3">
+            <div class="flex-1 h-3 bg-slate-200 rounded-full overflow-hidden border border-zinc-400">
+              <div id="slide-install-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <span id="slide-install-txt" class="text-sm font-extrabold text-zinc-800 w-28 text-right">0 / 5 완료</span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2.5 text-sm sm:text-base">
+            <label class="sketch-card px-4 py-3 flex items-center gap-3 cursor-pointer hover:bg-yellow-50/60 transition">
+              <input type="checkbox" class="s-cb w-5 h-5 accent-zinc-900" onchange="updateSlideInstall()" />
+              <span><strong>1단계.</strong> <span id="s-os-1"><code>antigravity.google/download</code>에서 <strong>Windows용(.exe)</strong> 설치 파일 내려받기</span></span>
+            </label>
+            <label class="sketch-card px-4 py-3 flex items-center gap-3 cursor-pointer hover:bg-yellow-50/60 transition">
+              <input type="checkbox" class="s-cb w-5 h-5 accent-zinc-900" onchange="updateSlideInstall()" />
+              <span><strong>2단계.</strong> <span id="s-os-2">내려받은 <code>.exe</code> 파일 더블클릭 → <strong>[다음] → [설치]</strong> 완료</span></span>
+            </label>
+            <label class="sketch-card px-4 py-3 flex items-center gap-3 cursor-pointer hover:bg-yellow-50/60 transition">
+              <input type="checkbox" class="s-cb w-5 h-5 accent-zinc-900" onchange="updateSlideInstall()" />
+              <span><strong>3단계.</strong> 앱 실행 후 평소 쓰는 <strong>개인 구글 계정(Gmail)</strong>으로 로그인 (무료 시작)</span>
+            </label>
+            <label class="sketch-card px-4 py-3 flex items-center gap-3 cursor-pointer hover:bg-yellow-50/60 transition">
+              <input type="checkbox" class="s-cb w-5 h-5 accent-zinc-900" onchange="updateSlideInstall()" />
+              <span><strong>4단계.</strong> 바탕화면에 연습용 새 폴더 <strong><code>내_AI_연습장</code></strong> 만들기</span>
+            </label>
+            <label class="sketch-card px-4 py-3 flex items-center gap-3 cursor-pointer hover:bg-yellow-50/60 transition">
+              <input type="checkbox" class="s-cb w-5 h-5 accent-zinc-900" onchange="updateSlideInstall()" />
+              <span><strong>5단계.</strong> 앱 왼쪽 <strong>[Projects]</strong>에서 <code>내_AI_연습장</code> 폴더 열면 준비 끝!</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- SLIDE 6: 2교시 · 첫 화면 딱 3곳만 알면 끝! -->
+      <!-- ======================================================= -->
+      <section class="slide" data-title="2교시 · 첫 화면 3구역 해부">
+        <div class="space-y-5">
+          <div>
+            <span class="font-hand text-xl font-bold text-emerald-700">MODULE 02 · 화면 익히기</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-zinc-900">첫 화면, <span class="hl-yellow">딱 3곳만</span> 알면 끝!</h2>
+            <p class="text-sm text-zinc-600">아래 모형 화면의 ①, ②, ③ 구역을 눌러보세요.</p>
+          </div>
+
+          <!-- Interactive Mock App Wireframe -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 h-52 sm:h-56">
+            <button type="button" onclick="pickZone(1, this)" class="zone-card md:col-span-3 sketch-card p-4 text-left flex flex-col justify-between bg-blue-50 border-blue-600">
+              <span class="inline-block w-8 h-8 rounded-full bg-zinc-900 text-white font-black text-center leading-8">①</span>
+              <div>
+                <div class="font-black text-lg text-zinc-900">왼쪽 메뉴바</div>
+                <div class="text-xs text-zinc-600 mt-1">새 대화 · 폴더 · 설정</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="pickZone(2, this)" class="zone-card md:col-span-5 sketch-card p-4 text-left flex flex-col justify-between hover:bg-emerald-50/70 transition">
+              <span class="inline-block w-8 h-8 rounded-full bg-zinc-900 text-white font-black text-center leading-8">②</span>
+              <div>
+                <div class="font-black text-lg text-zinc-900">가운데 대화창</div>
+                <div class="text-xs text-zinc-600 mt-1">한국어로 부탁 적기 + 파일 끌어다 놓기</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="pickZone(3, this)" class="zone-card md:col-span-4 sketch-card p-4 text-left flex flex-col justify-between hover:bg-purple-50/70 transition">
+              <span class="inline-block w-8 h-8 rounded-full bg-zinc-900 text-white font-black text-center leading-8">③</span>
+              <div>
+                <div class="font-black text-lg text-zinc-900">오른쪽 결과 영역</div>
+                <div class="text-xs text-zinc-600 mt-1">만들어진 문서 · 파일 목록 확인</div>
+              </div>
+            </button>
+          </div>
+
+          <div id="zone-explain" class="sketch-card p-5 bg-white text-base leading-relaxed">
+            <strong class="text-blue-800 block mb-1">📂 구역 ① 왼쪽 메뉴바 (서랍장)</strong>
+            <strong>New Conversation(새 대화)</strong>으로 새 주제를 시작하고, <strong>Projects(프로젝트)</strong>에서 내 연습 폴더를 선택합니다. 아래 <strong>Settings(설정)</strong>에서 모델과 안전 권한을 관리해요.
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- SLIDE 7: 2교시 · 초보자 안전 수칙 2가지 -->
+      <!-- ======================================================= -->
+      <section class="slide" data-title="2교시 · 초보자 안전 수칙">
+        <div class="space-y-6">
+          <div class="flex items-center gap-3">
+            <span class="text-4xl">🛡️</span>
+            <div>
+              <span class="font-hand text-xl font-bold text-rose-700">MODULE 02 · 안심하고 쓰기</span>
+              <h2 class="text-2xl sm:text-4xl font-black text-zinc-900">초보자 필수 안전 수칙 2가지</h2>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="sketch-card p-7 bg-rose-50/60 space-y-3 anim-text">
+              <div class="font-hand text-2xl font-bold text-rose-700">원칙 1. 내 연습 폴더만 열기</div>
+              <h3 class="text-xl font-black text-zinc-900">📂 <code>내_AI_연습장</code> 전용 폴더 사용</h3>
+              <p class="text-base text-zinc-700 leading-relaxed">
+                컴퓨터 전체(C드라이브 등)를 열지 말고, 바탕화면에 따로 만든 <strong>연습 전용 폴더</strong>만 열어 작업하면 기존 소중한 사진·문서는 절대 건드리지 않아요.
+              </p>
+            </div>
+
+            <div class="sketch-card p-7 bg-amber-50/60 space-y-3 anim-text">
+              <div class="font-hand text-2xl font-bold text-amber-800">원칙 2. 확인 창 읽어보고 누르기</div>
+              <h3 class="text-xl font-black text-zinc-900">✅ ‘허용(Allow)’ 팝업은 안전장치!</h3>
+              <p class="text-base text-zinc-700 leading-relaxed">
+                AI가 내 폴더에 파일을 새로 만들거나 실행하기 전에 주인에게 허락을 구해요. 내가 부탁한 작업이 맞으면 당황하지 말고 <strong>[허용(Allow)]</strong>을 누르세요!
+              </p>
+            </div>
+          </div>
+
+          <svg class="w-full h-10" viewBox="0 0 900 40">
+            <path data-draw="true" data-duration="0.85" d="M60 22 Q450 4 840 24" stroke="#E11D48" stroke-width="3" stroke-linecap="round" fill="none" />
+          </svg>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- SLIDE 8: 3교시 · 5대 활용 영역 로드맵 -->
+      <!-- ======================================================= -->
+      <section class="slide" data-title="3교시 · 5대 활용 영역 한눈에 보기">
+        <div class="space-y-6">
+          <div>
+            <span class="font-hand text-xl font-bold text-indigo-700">MODULE 03 · 원클릭 따라하기 실습 (60분)</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-zinc-900">일반인을 위한 <span class="hl-yellow">5대 핵심 활용 영역</span></h2>
+            <p class="text-sm sm:text-base text-zinc-600 mt-1">복사 → 붙여넣기만으로 3분 만에 완성되는 5가지 실습! (카드를 누르면 이동)</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+            <button type="button" onclick="goToSlide(8)" class="sketch-card p-5 text-left hover:-translate-y-1 transition anim-text">
+              <div class="text-2xl mb-2">📝</div>
+              <div class="text-xs font-extrabold text-blue-700">실습 ① · 10분</div>
+              <div class="text-lg font-black text-zinc-900 mt-1">문서·글쓰기</div>
+              <p class="text-xs text-zinc-600 mt-1">모임 안내문 &amp; 카톡 공지 자동 저장</p>
+            </button>
+
+            <button type="button" onclick="goToSlide(9)" class="sketch-card p-5 text-left hover:-translate-y-1 transition anim-text">
+              <div class="text-2xl mb-2">🗂️</div>
+              <div class="text-xs font-extrabold text-emerald-700">실습 ② · 10분</div>
+              <div class="text-lg font-black text-zinc-900 mt-1">파일 요약</div>
+              <p class="text-xs text-zinc-600 mt-1">폴더 문서 읽고 체크리스트 표 생성</p>
+            </button>
+
+            <button type="button" onclick="goToSlide(10)" class="sketch-card p-5 text-left bg-yellow-50 border-zinc-900 hover:-translate-y-1 transition anim-text">
+              <div class="text-2xl mb-2">🌟</div>
+              <div class="text-xs font-extrabold text-indigo-700">실습 ③ · 하이라이트</div>
+              <div class="text-lg font-black text-zinc-900 mt-1">디지털 명함</div>
+              <p class="text-xs text-zinc-700 mt-1">코딩 0% 나만의 웹페이지 만들기</p>
+            </button>
+
+            <button type="button" onclick="goToSlide(11)" class="sketch-card p-5 text-left hover:-translate-y-1 transition anim-text">
+              <div class="text-2xl mb-2">📊</div>
+              <div class="text-xs font-extrabold text-amber-700">실습 ④ · 15분</div>
+              <div class="text-lg font-black text-zinc-900 mt-1">회비 정산표</div>
+              <p class="text-xs text-zinc-600 mt-1">메모 → 합계 계산 + 막대그래프</p>
+            </button>
+
+            <button type="button" onclick="goToSlide(12)" class="sketch-card p-5 text-left hover:-translate-y-1 transition anim-text">
+              <div class="text-2xl mb-2">✈️</div>
+              <div class="text-xs font-extrabold text-teal-700">실습 ⑤ · 10분</div>
+              <div class="text-lg font-black text-zinc-900 mt-1">여행·비서확장</div>
+              <p class="text-xs text-zinc-600 mt-1">경주 여행표 + 예약작업·플러그인</p>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- SLIDE 9: 실습 ① 문서·글쓰기 -->
+      <!-- ======================================================= -->
+      <section class="slide" data-title="실습 ① · 문서 및 안내문 자동 저장">
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-extrabold">실습 ① · 문서/글쓰기 (10분)</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-zinc-900 mt-2">모임 안내문 작성 &amp; 파일 자동 저장</h2>
+            </div>
+            <button type="button" onclick="copyText('p-s9')" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow transition">
+              <i class="fa-regular fa-copy mr-1"></i> 프롬프트 원클릭 복사
+            </button>
+          </div>
+
+          <div class="prompt-box">
+            <pre id="p-s9" class="whitespace-pre-wrap font-sans text-sm sm:text-base leading-relaxed">우리 동네 걷기 동호회 '봄맞이 친목 모임' 안내문을 작성해 줘.
+- 일시: 다음 주 토요일 오전 10시 / 장소: 태화강 국가정원 만남의 광장
+- 준비물: 편한 운동화, 물, 모자 (점심 식사 제공)
+- 분위기: 50~60대 회원분들이 읽기 편하고 따뜻하고 정중한 말투
+
+이 내용을 '모임_안내문.md' 파일과 카카오톡에 바로 붙여넣을 수 있는 짧은 버전 두 가지로 정리해서 현재 폴더에 저장해 줘.</pre>
+          </div>
+
+          <div class="sketch-card p-4 bg-emerald-50/70 text-sm sm:text-base">
+            <strong>✏️ 추가 수정 연습:</strong> 결과물이 나오면 <em>“회비 1만 원 안내를 추가하고, 이모티콘을 조금 더 넣어줘”</em>라고 이어서 말해보세요!
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- SLIDE 10: 실습 ② 파일 정리·요약 -->
+      <!-- ======================================================= -->
+      <section class="slide" data-title="실습 ② · 폴더 문서 읽기 및 요약">
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold">실습 ② · 파일 정리/요약 (10분)</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-zinc-900 mt-2">폴더 속 문서 읽고 준비물 표 만들기</h2>
+            </div>
+            <button type="button" onclick="copyText('p-s10')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow transition">
+              <i class="fa-regular fa-copy mr-1"></i> 프롬프트 원클릭 복사
+            </button>
+          </div>
+
+          <div class="prompt-box">
+            <pre id="p-s10" class="whitespace-pre-wrap font-sans text-sm sm:text-base leading-relaxed">지금 내가 열어둔 작업 폴더 안에 어떤 파일들이 있는지 확인해 줘.
+방금 만든 '모임_안내문.md' 파일을 읽고, 운영진이 모임 당일 전에 미리 챙겨야 할 '사전 준비 체크리스트'를 표로 만들어서 '준비물_체크리스트.md' 파일로 새로 저장해 줘.</pre>
+          </div>
+
+          <div class="sketch-card p-4 bg-yellow-50/70 text-sm sm:text-base">
+            <strong>🏠 집에서 응용하기:</strong> 병원 안내문 사진이나 긴 PDF 약관을 대화창에 마우스로 끌어다 놓고 <em>“어르신이 이해하기 쉽게 5줄로 요약해 줘”</em>라고 해보세요!
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- SLIDE 11: 실습 ③ ★하이라이트 나만의 디지털 명함 -->
+      <!-- ======================================================= -->
+      <section class="slide" data-title="실습 ③ · ★ 나만의 디지털 명함">
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-extrabold">실습 ③ · ★ 오늘의 하이라이트 (15분)</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-zinc-900 mt-2">코딩 0%로 만드는 <span class="hl-yellow">나만의 디지털 명함</span></h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openCardPreview()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-extrabold text-sm shadow transition">
+                👀 완성 예시 미리보기
+              </button>
+              <button type="button" onclick="copyText('p-s11')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow transition">
+                <i class="fa-regular fa-copy mr-1"></i> 프롬프트 복사
+              </button>
+            </div>
+          </div>
+
+          <div class="prompt-box">
+            <pre id="p-s11" class="whitespace-pre-wrap font-sans text-sm sm:text-base leading-relaxed">나만의 '디지털 명함' 웹페이지를 'my_card.html' 파일 하나로 만들어 줘.
+- 이름: 홍길동 (본인 이름으로 수정)
+- 한 줄 소개: 배움을 즐기는 스마트 라이프 실천가
+- 관심 분야: 여행, 사진 촬영, AI 활용 공부
+- 연락처 버튼: 전화 걸기, 문자 보내기 버튼 (예시 번호 사용)
+- 디자인: 눈이 편안한 밝은 크림색 배경, 큰 글씨, 스마트폰에서도 예쁘게 보이는 카드 디자인으로 만들어 줘.</pre>
+          </div>
+
+          <div class="sketch-card p-4 bg-indigo-50/80 text-sm sm:text-base flex items-center justify-between flex-wrap gap-2">
+            <span><strong>🎉 확인 방법:</strong> 연습 폴더에 생긴 <code>my_card.html</code> 파일을 더블클릭하면 내 웹명함이 바로 열려요!</span>
+            <svg class="w-28 h-6" viewBox="0 0 120 24">
+              <path data-draw="true" data-duration="0.7" d="M5 14 Q60 2 115 14" stroke="#4F46E5" stroke-width="3" fill="none" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- SLIDE 12: 실습 ④ 생활 데이터·회비 정산표 -->
+      <!-- ======================================================= -->
+      <section class="slide" data-title="실습 ④ · 모임 회비 정산표 & 차트">
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-amber-600 text-white text-xs font-extrabold">실습 ④ · 생활 데이터/표 (15분)</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-zinc-900 mt-2">엑셀 함수 없이! 모임 회비 정산표 &amp; 그래프</h2>
+            </div>
+            <button type="button" onclick="copyText('p-s12')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm shadow transition">
+              <i class="fa-regular fa-copy mr-1"></i> 프롬프트 원클릭 복사
+            </button>
+          </div>
+
+          <div class="prompt-box">
+            <pre id="p-s12" class="whitespace-pre-wrap font-sans text-sm sm:text-base leading-relaxed">아래는 우리 동호회 5월 회비 수입·지출 메모야.
+- 5/1 이월 잔액: 150,000원 / 5/3 회원 10명 회비 입금: 200,000원
+- 5/10 점심 식사비: -165,000원 / 5/10 카페·다과: -48,000원 / 5/15 생수·간식: -22,000원
+
+총 수입, 총 지출, 남은 잔액을 정확히 계산하고, 항목별 지출 비중을 예쁜 막대그래프로 보여주는 '회비_정산표.html' 파일을 만들어 줘. (큰 글씨와 깔끔한 표로 구성해 줘)</pre>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="sketch-card p-3 bg-white">
+              <div class="text-xs font-bold text-zinc-500">총 수입</div>
+              <div class="text-lg font-black text-blue-700">350,000원</div>
+            </div>
+            <div class="sketch-card p-3 bg-white">
+              <div class="text-xs font-bold text-zinc-500">총 지출</div>
+              <div class="text-lg font-black text-rose-600">235,000원</div>
+            </div>
+            <div class="sketch-card p-3 bg-yellow-50">
+              <div class="text-xs font-bold text-zinc-500">남은 잔액</div>
+              <div class="text-lg font-black text-emerald-700">115,000원</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- SLIDE 13: 실습 ⑤ 여행 일정표 & 비서 확장 -->
+      <!-- ======================================================= -->
+      <section class="slide" data-title="실습 ⑤ · 여행 일정표 & 비서 확장">
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-teal-600 text-white text-xs font-extrabold">실습 ⑤ · 리서치 &amp; 비서 확장 (10분)</span>
+              <h2 class="text-2xl sm:text-3xl font-black text-zinc-900 mt-2">맞춤형 여행 일정표 + 예약 작업·플러그인</h2>
+            </div>
+            <button type="button" onclick="copyText('p-s13')" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow transition">
+              <i class="fa-regular fa-copy mr-1"></i> 프롬프트 복사
+            </button>
+          </div>
+
+          <div class="prompt-box">
+            <pre id="p-s13" class="whitespace-pre-wrap font-sans text-sm sm:text-base leading-relaxed">부모님과 함께 가는 '경주 1박 2일 힐링 여행 일정표'를 짜줘.
+- 조건: 걷는 거리가 길지 않은 코스, 한식 위주 맛집 추천, 이동 동선이 편한 순서
+- 구성: 시간대별 일정표, 준비물 체크리스트, 예상 경비 요약
+인쇄해서 들고 다닐 수 있도록 깔끔한 '경주_여행일정표.html' 파일로 저장해 줘.</pre>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="sketch-card p-4 bg-teal-50/70">
+              <strong class="text-teal-900 block mb-1">⏰ 예약 작업 (Scheduled Tasks)</strong>
+              <span class="text-sm text-zinc-700">“매주 월요일 아침 8시에 이번 주 주요 뉴스 요약해 줘”처럼 정해진 시간에 알아서 실행!</span>
+            </div>
+            <div class="sketch-card p-4 bg-teal-50/70">
+              <strong class="text-teal-900 block mb-1">🧰 플러그인 (Plugins)</strong>
+              <span class="text-sm text-zinc-700">노션(Notion), 캔바(Canva), 구글 슬라이드 등 외부 도구를 연결해 능력 확장!</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- SLIDE 14: 4교시 · 3단 질문 자동 조립기 -->
+      <!-- ======================================================= -->
+      <section class="slide" data-title="4교시 · 3단 질문 자동 조립기">
+        <div class="space-y-5">
+          <div>
+            <span class="font-hand text-xl font-bold text-purple-700">MODULE 04 · 혼자서도 척척 쓰기 (20분)</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-zinc-900">실패 없는 <span class="hl-blue">3단 질문(프롬프트) 자동 조립기</span></h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="sketch-card p-4 space-y-2">
+              <label class="text-sm font-black text-purple-800 block">1단계. 상황 / 역할</label>
+              <select id="sb-role" onchange="buildSlidePrompt()" class="w-full p-2.5 rounded-xl border-2 border-zinc-300 text-sm font-bold bg-white">
+                <option value="친절한 동호회 총무로서">친절한 동호회 총무로서</option>
+                <option value="경험 많은 여행 가이드로서">경험 많은 여행 가이드로서</option>
+                <option value="쉽게 설명해 주는 건강 안내자로서">쉬운 건강 정보 안내자로서</option>
+                <option value="꼼꼼한 개인 비서로서">꼼꼼한 개인 비서로서</option>
+              </select>
+            </div>
+            <div class="sketch-card p-4 space-y-2">
+              <label class="text-sm font-black text-blue-800 block">2단계. 원하는 주제 (직접 입력)</label>
+              <input id="sb-topic" type="text" oninput="buildSlidePrompt()" value="우리 가족 추석 연휴 모임 안내문" class="w-full p-2.5 rounded-xl border-2 border-zinc-300 text-sm font-bold bg-white" />
+            </div>
+            <div class="sketch-card p-4 space-y-2">
+              <label class="text-sm font-black text-emerald-800 block">3단계. 완성 파일 형태</label>
+              <select id="sb-format" onchange="buildSlidePrompt()" class="w-full p-2.5 rounded-xl border-2 border-zinc-300 text-sm font-bold bg-white">
+                <option value="큰 글씨의 예쁜 웹페이지(HTML) 파일로 저장해 줘.">큰 글씨 웹페이지(HTML)</option>
+                <option value="한눈에 보는 표가 포함된 문서(MD) 파일로 저장해 줘.">표 포함 문서(MD)</option>
+                <option value="카카오톡으로 바로 보낼 수 있는 짧은 글로 작성해 줘.">카톡용 짧은 안내 글</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sketch-card p-5 bg-yellow-50/80 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="font-hand text-xl font-bold text-zinc-800">✨ 자동 완성된 나의 프롬프트</span>
+              <button type="button" onclick="copyText('sb-output')" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-sm transition">
+                <i class="fa-regular fa-copy mr-1"></i> 완성 문장 복사하기
+              </button>
+            </div>
+            <p id="sb-output" class="text-base sm:text-lg font-extrabold text-zinc-900 bg-white p-4 rounded-xl border-2 border-zinc-800"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- SLIDE 15: 4교시 · 초보자 FAQ TOP 6 -->
+      <!-- ======================================================= -->
+      <section class="slide" data-title="4교시 · 자주 묻는 질문 FAQ">
+        <div class="space-y-4">
+          <div>
+            <span class="font-hand text-xl font-bold text-purple-700">MODULE 04 · 막힘 해결 사전</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-zinc-900">초보자가 가장 자주 묻는 질문 TOP 6</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm sm:text-base">
+            <details class="sketch-card p-3.5" open>
+              <summary class="font-black cursor-pointer">Q1. 갑자기 영어로 대답해요!</summary>
+              <p class="mt-2 text-zinc-700">대화창에 <strong>“앞으로 모든 답변은 쉬운 한국어로 해줘”</strong>라고 한 줄만 쓰세요.</p>
+            </details>
+            <details class="sketch-card p-3.5" open>
+              <summary class="font-black cursor-pointer">Q2. ‘허용(Allow)’ 팝업이 떴어요!</summary>
+              <p class="mt-2 text-zinc-700">고장이 아닌 안전장치입니다. 내가 시킨 작업이 맞으면 <strong>[허용]</strong>을 누르세요.</p>
+            </details>
+            <details class="sketch-card p-3.5">
+              <summary class="font-black cursor-pointer">Q3. 무료로 계속 쓸 수 있나요?</summary>
+              <p class="mt-2 text-zinc-700">카드 등록 전에는 절대 결제되지 않으며, <strong>Gemini 4 Hydrogen</strong> 모델로 무료 연습이 가능합니다.</p>
+            </details>
+            <details class="sketch-card p-3.5">
+              <summary class="font-black cursor-pointer">Q4. 내 중요한 파일이 지워질까 봐 무서워요.</summary>
+              <p class="mt-2 text-zinc-700">항상 따로 만든 <code>내_AI_연습장</code> 폴더만 열어 작업하면 다른 파일은 안전합니다.</p>
+            </details>
+            <details class="sketch-card p-3.5">
+              <summary class="font-black cursor-pointer">Q5. 결과가 마음에 안 들면 처음부터 다시?</summary>
+              <p class="mt-2 text-zinc-700">아니요! <strong>“글씨를 더 크게, 배경을 하늘색으로 바꿔줘”</strong>처럼 이어서 수정 지시하세요.</p>
+            </details>
+            <details class="sketch-card p-3.5">
+              <summary class="font-black cursor-pointer">Q6. 다음 단계로 더 배우고 싶어요!</summary>
+              <p class="mt-2 text-zinc-700">CloudBread의 <strong>대시보드 구축 과정</strong> 및 <strong>심화 마스터클래스</strong>로 이어가실 수 있습니다.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- SLIDE 16: 마무리 & Q&A -->
+      <!-- ======================================================= -->
+      <section class="slide" data-title="마무리 · 오늘의 핵심 요약">
+        <div class="w-full grid grid-cols-1 md:grid-cols-12 items-center gap-6">
+          <div class="md:col-span-7 space-y-5">
+            <span class="font-hand text-2xl font-bold text-blue-700">수고하셨습니다! 👏</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-zinc-900 leading-tight">
+              오늘부터 내 컴퓨터 속<br />
+              <span class="hl-yellow">나만의 AI 비서</span>와 함께하세요!
+            </h2>
+            <ul class="space-y-2 text-base sm:text-lg font-bold text-zinc-800">
+              <li>✅ ① 전용 폴더(<code>내_AI_연습장</code>) 열기</li>
+              <li>✅ ② 3단 공식으로 한국어로 편하게 부탁하기</li>
+              <li>✅ ③ 마음에 들 때까지 대화하며 고쳐나가기</li>
+            </ul>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <a href="lecture-antigravity-basic.html" class="px-5 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-700 text-white font-extrabold text-sm no-underline">
+                📖 기초 강좌 복습 포털로 이동
+              </a>
+              <a href="showcase.html?target=senior" class="px-5 py-3 rounded-xl bg-white hover:bg-slate-100 text-zinc-900 font-extrabold text-sm border-2 border-zinc-900 no-underline">
+                ✨ 쇼케이스 전체 보기
+              </a>
+            </div>
+          </div>
+
+          <div class="md:col-span-5 flex flex-col items-center text-center space-y-3">
+            <img src="assets/images/sketch_books_stack.jpg" alt="책 더미" class="ink-art w-56 object-contain" />
+            <div class="sketch-card px-5 py-3 bg-white">
+              <div class="text-xs font-extrabold text-blue-700">CLOUD BREAD AI EDUCATION</div>
+              <div class="text-base font-black text-zinc-900">정우진 대표 (AI Strategist)</div>
+              <div class="text-xs text-zinc-600">cloudbread.me · bluerain1026@gmail.com</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Animated Floating Pencil SVG (Tip exact origin at bottom-left 0,120) -->
+  <div id="pencil-actor" aria-hidden="true">
+    <svg viewBox="0 0 120 120" width="120" height="120">
+      <g stroke="#18181B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Pencil Body (angled 45deg from bottom-left tip (2,118) to top-right) -->
+        <polygon points="2,118 14,96 24,106" fill="#FDE68A" />
+        <polygon points="2,118 8,108 12,112" fill="#18181B" />
+        <polygon points="14,96 86,24 96,34 24,106" fill="#FFFFFF" />
+        <!-- Cross-hatching shading on pencil -->
+        <line x1="20" y1="100" x2="91" y2="29" stroke-width="1.4" />
+        <line x1="32" y1="88" x2="40" y2="90" stroke-width="1.2" />
+        <line x1="46" y1="74" x2="54" y2="76" stroke-width="1.2" />
+        <line x1="60" y1="60" x2="68" y2="62" stroke-width="1.2" />
+        <line x1="74" y1="46" x2="82" y2="48" stroke-width="1.2" />
+        <!-- Ferrule & Eraser -->
+        <polygon points="86,24 94,16 104,26 96,34" fill="#CBD5E1" />
+        <path d="M94,16 L102,8 Q108,6 112,10 Q116,14 112,20 L104,26 Z" fill="#FDA4AF" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <footer id="bottom-bar" class="toolbar-bar">
+    <div class="flex items-center gap-2">
+      <button type="button" class="ctrl-btn" onclick="prevSlide()" title="이전 슬라이드 (←)">
+        <i class="fa-solid fa-chevron-left"></i> 이전
+      </button>
+      <button type="button" class="ctrl-btn !bg-zinc-900 !text-white !border-zinc-900" onclick="nextSlide()" title="다음 슬라이드 (→ 또는 Space)">
+        다음 <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+
+    <!-- Progress Dots & Counter -->
+    <div class="flex items-center gap-3 flex-1 max-w-md mx-4">
+      <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+        <div id="deck-progress" class="h-full bg-zinc-900 transition-all duration-300" style="width: 6.25%;"></div>
+      </div>
+      <span id="slide-counter" class="text-xs sm:text-sm font-black text-zinc-800 whitespace-nowrap">1 / 16</span>
+    </div>
+
+    <div class="text-xs font-bold text-slate-500 hidden md:block">
+      단축키: ←/→ 이동 · R 다시그리기 · D 판서 · G 목차 · F 전체화면
+    </div>
+  </footer>
+
+  <!-- Slide Overview Grid Modal -->
+  <div id="overview-modal" onclick="if(event.target===this) toggleOverview()">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[85vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border-2 border-zinc-900">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-xl font-black text-zinc-900">📑 전체 슬라이드 목차 (16장)</h3>
+        <button type="button" onclick="toggleOverview()" class="ctrl-btn">닫기 ✕</button>
+      </div>
+      <div id="overview-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- Live Digital Business Card Preview Modal (for Slide 11) -->
+  <div id="card-preview-modal" onclick="if(event.target===this) closeCardPreview()">
+    <div class="bg-[#FFFDF5] rounded-3xl max-w-sm w-full p-7 shadow-2xl border-4 border-zinc-900 text-center space-y-4">
+      <div class="w-20 h-20 mx-auto rounded-full bg-amber-100 border-2 border-zinc-900 flex items-center justify-center text-4xl">😊</div>
+      <div>
+        <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-900 text-xs font-extrabold">실습 ③ 완성 예시</span>
+        <h4 class="text-2xl font-black text-zinc-900 mt-2">홍길동</h4>
+        <p class="text-sm text-zinc-600 font-semibold mt-1">배움을 즐기는 스마트 라이프 실천가</p>
+      </div>
+      <div class="flex justify-center gap-2 flex-wrap text-xs font-bold">
+        <span class="px-3 py-1 rounded-full bg-white border border-zinc-300">#여행</span>
+        <span class="px-3 py-1 rounded-full bg-white border border-zinc-300">#사진촬영</span>
+        <span class="px-3 py-1 rounded-full bg-white border border-zinc-300">#AI활용공부</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button type="button" onclick="showToast('실제 명함에서는 전화 앱이 열립니다!')" class="py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-sm">📞 전화 걸기</button>
+        <button type="button" onclick="showToast('실제 명함에서는 문자 앱이 열립니다!')" class="py-2.5 rounded-xl bg-blue-600 text-white font-extrabold text-sm">💬 문자 보내기</button>
+      </div>
+      <button type="button" onclick="closeCardPreview()" class="w-full py-2 rounded-xl bg-zinc-200 hover:bg-zinc-300 text-zinc-800 font-bold text-xs">미리보기 닫기</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast">복사되었습니다!</div>
+
+  <script>
+    // =========================================================================
+    // 1. Web Audio API Pencil Scratching Sound Engine (Zero external audio)
+    // =========================================================================
+    let audioCtx = null;
+    let soundEnabled = true;
+    let activeScratch = null;
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function startPencilScratch(durationSec = 0.6) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      stopPencilScratch();
+
+      const sampleRate = ctx.sampleRate;
+      const bufferSize = Math.floor(sampleRate * Math.max(durationSec, 0.25));
+      const buffer = ctx.createBuffer(1, bufferSize, sampleRate);
+      const data = buffer.getChannelData(0);
+      // Soft pink/brownish graphite grain noise
+      let lastOut = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        lastOut = (lastOut + 0.08 * white) / 1.08;
+        data[i] = lastOut * 2.4;
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+
+      const bandpass = ctx.createBiquadFilter();
+      bandpass.type = 'bandpass';
+      bandpass.frequency.value = 2300;
+      bandpass.Q.value = 1.6;
+
+      const gain = ctx.createGain();
+      const now = ctx.currentTime;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.09, now + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+
+      noise.connect(bandpass);
+      bandpass.connect(gain);
+      gain.connect(ctx.destination);
+
+      noise.start(now);
+      noise.stop(now + durationSec + 0.05);
+      activeScratch = { noise, gain };
+    }
+
+    function stopPencilScratch() {
+      if (activeScratch) {
+        try { activeScratch.noise.stop(); } catch (e) {}
+        activeScratch = null;
+      }
+    }
+
+    function playPencilTick() {
+      startPencilScratch(0.14);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('btn-sound');
+      const icon = document.getElementById('sound-icon');
+      btn.classList.toggle('active', soundEnabled);
+      icon.className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+      if (soundEnabled) {
+        ensureAudio();
+        playPencilTick();
+        showToast('🔊 연필 사각거림 효과음 ON');
+      } else {
+        stopPencilScratch();
+        showToast('🔇 효과음 음소거');
+      }
+    }
+
+    // =========================================================================
+    // 2. Slide Deck Navigation & GSAP Pencil-Follow SVG Drawing Engine
+    // =========================================================================
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let currentIdx = 0;
+    let activeTl = null;
+    const pencilEl = document.getElementById('pencil-actor');
+
+    function animateSlide(slideEl) {
+      if (activeTl) {
+        activeTl.kill();
+        activeTl = null;
+      }
+      stopPencilScratch();
+      gsap.set(pencilEl, { opacity: 0 });
+
+      const tl = gsap.timeline();
+      activeTl = tl;
+
+      // 1) Dynamic Text & Card Stagger Reveal
+      const animItems = slideEl.querySelectorAll('.anim-text');
+      if (animItems.length) {
+        tl.fromTo(animItems,
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.45, stagger: 0.08, ease: 'power2.out' },
+          0
+        );
+      }
+
+      // 2) Pencil-Follow SVG Path Drawing
+      const drawPaths = Array.from(slideEl.querySelectorAll('path[data-draw="true"]'));
+      if (drawPaths.length) {
+        drawPaths.forEach((path, idx) => {
+          const len = path.getTotalLength();
+          const dur = parseFloat(path.dataset.duration || '0.65');
+          gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
+
+          const proxy = { p: 0 };
+          tl.to(proxy, {
+            p: 1,
+            duration: dur,
+            ease: 'power1.inOut',
+            onStart: () => {
+              gsap.set(pencilEl, { opacity: 1 });
+              startPencilScratch(dur);
+            },
+            onUpdate: () => {
+              path.style.strokeDashoffset = len * (1 - proxy.p);
+              const pt = path.getPointAtLength(len * proxy.p);
+              const svg = path.ownerSVGElement;
+              if (svg) {
+                const ctm = path.getScreenCTM();
+                if (ctm) {
+                  const sx = pt.x * ctm.a + pt.y * ctm.c + ctm.e;
+                  const sy = pt.x * ctm.b + pt.y * ctm.d + ctm.f;
+                  // Pencil tip is at (2, 118) of 120x120 SVG
+                  const wobble = Math.sin(proxy.p * 36) * 2.2;
+                  pencilEl.style.transform = `translate3d(${sx - 2}px, ${sy - 118}px, 0) rotate(${wobble}deg)`;
+                }
+              }
+            }
+          }, idx === 0 ? 0.18 : '>-0.08');
+        });
+
+        tl.to(pencilEl, { opacity: 0, duration: 0.25, ease: 'power1.out' });
+      }
+    }
+
+    function showSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      clearDrawing();
+      slides.forEach((s, i) => {
+        s.classList.toggle('active', i === index);
+      });
+      currentIdx = index;
+      document.getElementById('slide-counter').textContent = `${currentIdx + 1} / ${slides.length}`;
+      document.getElementById('deck-progress').style.width = `${((currentIdx + 1) / slides.length) * 100}%`;
+      animateSlide(slides[currentIdx]);
+    }
+
+    function nextSlide() { if (currentIdx < slides.length - 1) showSlide(currentIdx + 1); }
+    function prevSlide() { if (currentIdx > 0) showSlide(currentIdx - 1); }
+    function goToSlide(idx) {
+      document.getElementById('overview-modal').classList.remove('open');
+      showSlide(idx);
+    }
+    function replayCurrentSlide() { animateSlide(slides[currentIdx]); }
+
+    // =========================================================================
+    // 3. Live Pencil / Highlighter Draw Mode (Canvas Overlay)
+    // =========================================================================
+    const drawCanvas = document.getElementById('draw-canvas');
+    const dCtx = drawCanvas.getContext('2d');
+    let drawMode = false;
+    let isDrawing = false;
+    let penType = 'pencil';
+
+    function resizeDrawCanvas() {
+      const deck = document.getElementById('deck-canvas');
+      drawCanvas.width = deck.clientWidth;
+      drawCanvas.height = deck.clientHeight;
+    }
+
+    function toggleDrawMode() {
+      drawMode = !drawMode;
+      drawCanvas.classList.toggle('drawing', drawMode);
+      document.getElementById('btn-draw').classList.toggle('active', drawMode);
+      const pal = document.getElementById('draw-palette');
+      pal.classList.toggle('hidden', !drawMode);
+      pal.classList.toggle('flex', drawMode);
+      if (drawMode) {
+        resizeDrawCanvas();
+        showToast('✏️ 라이브 판서 모드 ON (마우스/터치로 필기, C로 지우기)');
+      }
+    }
+
+    function setPen(type) {
+      penType = type;
+      showToast(type === 'pencil' ? '흑연 연필 선택' : type === 'red' ? '빨간 첨삭펜 선택' : '노랑 형광펜 선택');
+    }
+
+    function clearDrawing() {
+      dCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+    }
+
+    function getCanvasPos(e) {
+      const rect = drawCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function startDraw(e) {
+      if (!drawMode) return;
+      isDrawing = true;
+      const pos = getCanvasPos(e);
+      dCtx.beginPath();
+      dCtx.moveTo(pos.x, pos.y);
+      if (penType === 'pencil') {
+        dCtx.strokeStyle = 'rgba(39, 39, 42, 0.85)';
+        dCtx.lineWidth = 3;
+      } else if (penType === 'red') {
+        dCtx.strokeStyle = 'rgba(225, 29, 72, 0.88)';
+        dCtx.lineWidth = 3.5;
+      } else {
+        dCtx.strokeStyle = 'rgba(253, 224, 71, 0.45)';
+        dCtx.lineWidth = 18;
+      }
+      dCtx.lineCap = 'round';
+      dCtx.lineJoin = 'round';
+      startPencilScratch(0.35);
+    }
+
+    function moveDraw(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pos = getCanvasPos(e);
+      dCtx.lineTo(pos.x, pos.y);
+      dCtx.stroke();
+    }
+
+    function endDraw() {
+      if (!isDrawing) return;
+      isDrawing = false;
+      stopPencilScratch();
+    }
+
+    drawCanvas.addEventListener('mousedown', startDraw);
+    drawCanvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    drawCanvas.addEventListener('touchstart', startDraw, { passive: false });
+    drawCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+    window.addEventListener('touchend', endDraw);
+
+    // =========================================================================
+    // 4. Interactive Slide Widgets (OS, Install, Zones, Prompt Builder, Modal)
+    // =========================================================================
+    function switchOS(os) {
+      document.getElementById('os-win').classList.toggle('active', os === 'win');
+      document.getElementById('os-mac').classList.toggle('active', os === 'mac');
+      if (os === 'win') {
+        document.getElementById('s-os-1').innerHTML = '<code>antigravity.google/download</code>에서 <strong>Windows용(.exe)</strong> 설치 파일 내려받기';
+        document.getElementById('s-os-2').innerHTML = '내려받은 <code>.exe</code> 파일 더블클릭 → <strong>[다음] → [설치]</strong> 완료';
+      } else {
+        document.getElementById('s-os-1').innerHTML = '<code>antigravity.google/download</code>에서 <strong>macOS용(.dmg)</strong> 설치 파일 내려받기';
+        document.getElementById('s-os-2').innerHTML = '<code>.dmg</code> 파일을 열고 <strong>응용 프로그램(Applications)</strong> 폴더로 드래그';
+      }
+      playPencilTick();
+    }
+
+    function updateSlideInstall() {
+      const boxes = document.querySelectorAll('.s-cb');
+      const done = Array.from(boxes).filter(b => b.checked).length;
+      document.getElementById('slide-install-bar').style.width = `${(done / boxes.length) * 100}%`;
+      document.getElementById('slide-install-txt').textContent = done === boxes.length ? '🎉 100% 완료!' : `${done} / ${boxes.length} 완료`;
+      playPencilTick();
+    }
+
+    const zoneInfo = {
+      1: '<strong class="text-blue-800 block mb-1">📂 구역 ① 왼쪽 메뉴바 (서랍장)</strong><strong>New Conversation(새 대화)</strong>으로 새 주제를 시작하고, <strong>Projects(프로젝트)</strong>에서 내 연습 폴더를 선택합니다. 아래 <strong>Settings(설정)</strong>에서 모델과 안전 권한을 관리해요.',
+      2: '<strong class="text-emerald-800 block mb-1">💬 구역 ② 가운데 대화창 (비서와 대화)</strong>카카오톡처럼 편하게 한국어로 부탁을 적는 곳입니다. 사진·PDF·엑셀 파일을 마우스로 끌어다 놓으면 AI가 직접 읽고 정리해 줍니다.',
+      3: '<strong class="text-purple-800 block mb-1">✨ 구역 ③ 오른쪽 결과 영역 (완성품 확인)</strong>AI 비서가 새로 만든 파일 목록과 수정된 내용을 한눈에 확인하는 공간입니다. <code>.html</code> 파일은 내 폴더에서 더블클릭하면 바로 열립니다!'
+    };
+
+    function pickZone(num, btn) {
+      document.querySelectorAll('.zone-card').forEach(c => {
+        c.classList.remove('bg-blue-50', 'border-blue-600');
+      });
+      btn.classList.add('bg-blue-50', 'border-blue-600');
+      document.getElementById('zone-explain').innerHTML = zoneInfo[num];
+      playPencilTick();
+    }
+
+    function buildSlidePrompt() {
+      const r = document.getElementById('sb-role').value;
+      const t = document.getElementById('sb-topic').value.trim() || '우리 모임 안내문';
+      const f = document.getElementById('sb-format').value;
+      document.getElementById('sb-output').textContent = `${r} '${t}' 내용을 이해하기 쉽고 따뜻한 말투로 작성해 줘. 이 결과를 ${f}`;
+    }
+
+    function openCardPreview() { document.getElementById('card-preview-modal').classList.add('open'); }
+    function closeCardPreview() { document.getElementById('card-preview-modal').classList.remove('open'); }
+
+    // =========================================================================
+    // 5. Font Scale, Overview, Fullscreen, Copy, Keyboard & Touch
+    // =========================================================================
+    let fontScale = 1;
+    function adjustScale(delta) {
+      fontScale = Math.min(1.28, Math.max(0.84, +(fontScale + delta).toFixed(2)));
+      document.documentElement.style.setProperty('--scale-font', fontScale);
+      showToast(`글자 크기 ${Math.round(fontScale * 100)}%`);
+    }
+
+    function toggleOverview() {
+      const modal = document.getElementById('overview-modal');
+      const grid = document.getElementById('overview-grid');
+      if (!modal.classList.contains('open')) {
+        grid.innerHTML = slides.map((s, i) => `
+          <button type="button" onclick="goToSlide(${i})" class="text-left p-3.5 rounded-xl border-2 ${i === currentIdx ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-slate-50 hover:border-zinc-800'} transition">
+            <div class="text-xs font-extrabold text-slate-500">SLIDE ${String(i + 1).padStart(2, '0')}</div>
+            <div class="text-sm font-black text-zinc-900 mt-1">${s.dataset.title || ''}</div>
+          </button>
+        `).join('');
+      }
+      modal.classList.toggle('open');
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function copyText(id) {
+      const txt = document.getElementById(id).innerText.trim();
+      navigator.clipboard.writeText(txt).then(() => {
+        playPencilTick();
+        showToast('📋 복사 완료! 안티그래비티 대화창에 붙여넣기(Ctrl+V)하세요.');
+      }).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('📋 복사 완료!');
+      });
+    }
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+      else if (e.key.toLowerCase() === 'r') replayCurrentSlide();
+      else if (e.key.toLowerCase() === 'd') toggleDrawMode();
+      else if (e.key.toLowerCase() === 'c' && drawMode) clearDrawing();
+      else if (e.key.toLowerCase() === 'g') toggleOverview();
+      else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+      else if (e.key === 'Escape') {
+        document.getElementById('overview-modal').classList.remove('open');
+        closeCardPreview();
+      }
+    });
+
+    // Touch Swipe Navigation (when not drawing)
+    let touchStartX = 0;
+    document.getElementById('deck-canvas').addEventListener('touchstart', (e) => {
+      if (!drawMode) touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    document.getElementById('deck-canvas').addEventListener('touchend', (e) => {
+      if (drawMode) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (dx < -55) nextSlide();
+      else if (dx > 55) prevSlide();
+    }, { passive: true });
+
+    window.addEventListener('resize', resizeDrawCanvas);
+
+    // Init
+    document.addEventListener('DOMContentLoaded', () => {
+      resizeDrawCanvas();
+      buildSlidePrompt();
+      showSlide(0);
+    });
+  </script>
+</body>
+</html>
