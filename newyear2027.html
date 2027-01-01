@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>2027 붉은 양의 해 정미년 새해 인사 | 정우진 드림 · CLOUD BREAD</title>
+  <meta name="description" content="붉은 양의 해 정미년! 붉은 태양의 기운을 한 껏 받으셔서 올 한해 소원성취 하시길 기원합니다. 2027년 새해 복 많이 받으세요! — 정우진 드림" />
+  <link rel="canonical" href="https://www.cloudbread.me/newyear2027.html" />
+
+  <!-- Open Graph / KakaoTalk Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.cloudbread.me/newyear2027.html" />
+  <meta property="og:title" content="🌅 2027 붉은 양의 해 정미년 새해 복 많이 받으세요! — 정우진 드림" />
+  <meta property="og:description" content="붉은 태양의 기운을 한 껏 받으셔서 올 한해 소원성취 하시길 기원합니다. (소리 & 2027 복주머니 운세 카드뉴스 열기)" />
+  <meta property="og:image" content="https://www.cloudbread.me/assets/images/newyear2027_hero.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://www.cloudbread.me/assets/images/newyear2027_hero.jpg" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800;900&family=Gowun+Batang:wght@700&family=Jua&display=swap" rel="stylesheet" />
+  <!-- GSAP & canvas-confetti (Verified via Context7 MCP) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background: radial-gradient(circle at 50% 20%, #FF6B57 0%, #B91C1C 52%, #450A0A 100%);
+      color: #FFF7ED;
+      word-break: keep-all;
+      user-select: none;
+    }
+
+    .font-serif-kr { font-family: 'Gowun Batang', serif; }
+    .font-jua { font-family: 'Jua', 'Pretendard', sans-serif; }
+
+    /* Ambient Rising Sun Glow */
+    .sun-rays {
+      position: fixed;
+      inset: -40%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(254, 240, 138, 0.07) 0deg 10deg,
+        transparent 10deg 22deg
+      );
+      animation: spinSlow 45s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+    /* Mobile-First 9:16 Card Frame */
+    #card-stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    #card-shell {
+      position: relative;
+      width: min(440px, 100%);
+      height: min(790px, 100%);
+      border-radius: 30px;
+      background: linear-gradient(180deg, #FF5E4D 0%, #FF8C73 48%, #FFE5D4 100%);
+      border: 4px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 28px 70px rgba(69, 10, 10, 0.55), inset 0 0 0 2px rgba(255, 237, 213, 0.5);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Story Progress Bars */
+    .story-bar-bg {
+      height: 4px;
+      flex: 1;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+      overflow: hidden;
+    }
+    .story-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #FFFFFF;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .story-bar-fill.done { width: 100%; }
+
+    /* Card Slides */
+    .card-slide {
+      position: absolute;
+      inset: 0;
+      padding: 58px 20px 76px 20px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+    .card-slide.active {
+      display: flex;
+    }
+
+    /* Floating Animations */
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+    .float-soft { animation: floatSoft 3.6s ease-in-out infinite; }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(254, 240, 138, 0.65); }
+      50% { box-shadow: 0 0 0 14px rgba(254, 240, 138, 0); }
+    }
+    .pulse-glow { animation: pulseGlow 2.1s infinite; }
+
+    /* Traditional Red Stamp (낙관) */
+    .seal-stamp {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 46px;
+      height: 46px;
+      border: 2.5px solid #B91C1C;
+      border-radius: 8px;
+      color: #B91C1C;
+      font-family: 'Gowun Batang', serif;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.1;
+      background: rgba(254, 226, 226, 0.55);
+      transform: rotate(-6deg);
+    }
+
+    /* Yut Stick visual */
+    .yut-stick {
+      width: 34px;
+      height: 92px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #F3D19C 0%, #D4A359 100%);
+      border: 2.5px solid #92400E;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-evenly;
+      font-weight: 900;
+      color: #78350F;
+      font-size: 14px;
+      box-shadow: 0 6px 12px rgba(120, 53, 15, 0.25);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .yut-stick.back {
+      background: linear-gradient(180deg, #B45309 0%, #78350F 100%);
+      color: transparent;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #FFFFFF;
+      padding: 10px 20px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 800;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="sun-rays"></div>
+
+  <main id="card-stage">
+    <div id="card-shell">
+
+      <!-- Top Story Progress & Sound Controls -->
+      <div class="relative z-30 px-4 pt-3 pb-2 space-y-2.5 bg-gradient-to-b from-black/25 to-transparent">
+        <div class="flex gap-1.5" id="story-bars">
+          <div class="story-bar-bg"><div class="story-bar-fill done"></div></div>
+          <div class="story-bar-bg"><div class="story-bar-fill"></div></div>
+          <div class="story-bar-bg"><div class="story-bar-fill"></div></div>
+          <div class="story-bar-bg"><div class="story-bar-fill"></div></div>
+        </div>
+        <div class="flex items-center justify-between">
+          <a href="https://www.cloudbread.me/" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 hover:bg-white text-rose-900 font-extrabold text-xs shadow-sm no-underline transition">
+            <span>☁️</span>
+            <span>cloudbread.me</span>
+          </a>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-bgm" onclick="toggleBGM()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/35 hover:bg-black/50 text-white font-bold text-xs backdrop-blur-sm transition">
+              <i id="bgm-icon" class="fa-solid fa-music"></i>
+              <span id="bgm-label">소리 켜기</span>
+            </button>
+            <button type="button" onclick="downloadWebjabo()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-300 hover:bg-amber-200 text-rose-950 font-black text-xs shadow-sm transition" title="웹자보 이미지 저장">
+              <i class="fa-solid fa-download"></i>
+              <span>저장</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- CARD 1: 2027 붉은 양의 해 · 3D 양모 펠트 합성 웹자보 -->
+      <!-- ======================================================= -->
+      <section class="card-slide active" data-card="0">
+        <div class="w-full flex-1 flex flex-col items-center justify-center gap-3">
+          <!-- Hero Composite Webjabo Frame -->
+          <div class="relative w-full rounded-[24px] overflow-hidden border-[3.5px] border-white/85 shadow-2xl bg-[#FFE5D4] anim-pop">
+            <img id="hero-img" src="assets/images/newyear2027_hero.jpg" alt="2027 붉은 양의 해 정미년 정우진 대표 3D 양모 펠트 합성 웹자보" class="w-full aspect-[3/4] object-cover block" crossorigin="anonymous" />
+
+            <!-- Crisp Overlaid Korean Greeting (Zero AI Typos!) -->
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#FFF4EC] via-[#FFF4EC]/95 to-transparent pt-7 pb-4 px-4 text-center">
+              <div class="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-[#EF4444] to-[#F97316] text-white font-jua text-lg tracking-wide shadow-md border-2 border-white mb-2">
+                붉은 양의 해 정미년
+              </div>
+              <p class="text-[#5C1A1B] font-extrabold text-[13.5px] sm:text-[14.5px] leading-snug">
+                붉은 태양의 기운을 한 껏 받으셔서<br />
+                올 한해 소원성취 하시길 기원합니다.<br />
+                <span class="text-[#DC2626] font-black text-[15px]">2027년 새해 복 많이 받으세요!</span>
+              </p>
+              <div class="mt-1.5 flex items-center justify-center gap-2 text-xs font-black text-[#7C2D12]">
+                <span>— 정우진 드림</span>
+                <span class="text-rose-400">·</span>
+                <a href="https://www.cloudbread.me/" class="text-rose-700 underline">cloudbread.me</a>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" onclick="startExperience()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-300 to-amber-300 text-rose-950 font-black text-sm shadow-lg pulse-glow transition flex items-center justify-center gap-2">
+            <span>🎵 가야금 선율과 함께 새해 카드 열기</span>
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- CARD 2: 붉은 태양의 기운 · 2027 정미년 공식 새해 인사말 -->
+      <!-- ======================================================= -->
+      <section class="card-slide" data-card="1">
+        <div class="w-full flex-1 flex flex-col items-center justify-center text-center gap-5 px-2">
+          <!-- Rising Red Sun Graphic -->
+          <div class="relative w-32 h-32 flex items-center justify-center float-soft">
+            <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-red-600 via-orange-400 to-yellow-200 blur-md opacity-75"></div>
+            <div class="relative w-24 h-24 rounded-full bg-gradient-to-b from-yellow-200 via-orange-400 to-red-600 border-4 border-white/80 shadow-xl flex flex-col items-center justify-center">
+              <span class="text-xs font-black text-white/95 tracking-widest">丁未年</span>
+              <span class="text-2xl font-black text-white leading-none">2027</span>
+            </div>
+          </div>
+
+          <!-- Greeting Letter Paper -->
+          <div class="w-full bg-[#FFFBF7]/95 rounded-3xl p-6 border-2 border-white shadow-xl space-y-4 text-[#431407] anim-pop">
+            <div class="inline-block px-4 py-1 rounded-full bg-rose-100 text-rose-700 font-jua text-lg border border-rose-200">
+              ☀️ 붉은 양의 해 정미년
+            </div>
+
+            <p class="font-serif-kr text-[17px] leading-[1.9] font-bold text-[#3B0F0F]">
+              붉은 태양의 기운을 한 껏 받으셔서<br />
+              올 한해 <span class="text-[#DC2626] underline decoration-amber-300 decoration-4 underline-offset-4">소원성취</span> 하시길 기원합니다.<br />
+              2027년 새해 복 많이 받으세요!
+            </p>
+
+            <div class="pt-3 border-t border-rose-200/80 flex items-center justify-center gap-3">
+              <div class="text-right">
+                <div class="text-base font-black text-[#431407]">정우진 드림</div>
+                <div class="text-[11px] font-bold text-rose-700">CLOUD BREAD · 천지인에이아이 대표</div>
+              </div>
+              <div class="seal-stamp" title="정우진 인">정우<br />진인</div>
+            </div>
+          </div>
+
+          <button type="button" onclick="nextCard()" class="px-6 py-2.5 rounded-full bg-rose-900/90 hover:bg-rose-950 text-amber-200 font-extrabold text-sm shadow-md transition">
+            🧧 다음: 2027 복주머니 윷 운세 뽑기 →
+          </button>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- CARD 3: ★ 1등 참여 이벤트 · 2027 복주머니 & 윷 던지기 -->
+      <!-- ======================================================= -->
+      <section class="card-slide" data-card="2">
+        <div class="w-full flex-1 flex flex-col items-center justify-center text-center gap-4">
+          <div class="space-y-1">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-white/90 text-rose-700 font-extrabold text-xs shadow-sm">
+              🎁 받는 분을 위한 특별 선물
+            </span>
+            <h2 class="font-jua text-2xl sm:text-3xl text-white drop-shadow">2027 정미년 복(福) 윷 던지기</h2>
+            <p class="text-xs sm:text-sm text-rose-950 font-bold bg-white/60 px-3 py-1 rounded-full">
+              아래 버튼을 눌러 올해 나의 신년 대박 운세를 확인해 보세요!
+            </p>
+          </div>
+
+          <!-- 4 Interactive Yut Sticks -->
+          <div id="yut-stage" class="flex items-center justify-center gap-3 py-3">
+            <div class="yut-stick"><span>✕</span><span>✕</span><span>✕</span></div>
+            <div class="yut-stick"><span>✕</span><span>✕</span><span>✕</span></div>
+            <div class="yut-stick"><span>✕</span><span>✕</span><span>✕</span></div>
+            <div class="yut-stick"><span>✕</span><span>✕</span><span>✕</span></div>
+          </div>
+
+          <!-- Fortune Result Card -->
+          <div id="fortune-box" class="w-full bg-white/95 rounded-3xl p-5 border-2 border-amber-300 shadow-xl text-[#431407] min-h-[140px] flex flex-col items-center justify-center space-y-2">
+            <div id="fortune-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-900">
+              🧧 복주머니가 기다리고 있어요!
+            </div>
+            <div id="fortune-title" class="font-jua text-xl text-rose-700">윷을 던져 2027년 첫 복을 받아보세요</div>
+            <p id="fortune-desc" class="text-xs sm:text-sm font-semibold text-slate-600 leading-relaxed">
+              도·개·걸·윷·모 중 오늘 나에게 찾아온 붉은 양의 축복 메시지가 펼쳐집니다!
+            </p>
+          </div>
+
+          <button type="button" onclick="throwYut()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#DC2626] via-[#EA580C] to-[#DC2626] hover:brightness-110 text-white font-black text-base shadow-xl border-2 border-amber-200 transition active:scale-95">
+            🎲 2027 새해 윷 던지기! (복주머니 열기)
+          </button>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- CARD 4: 웹자보 저장 · 카톡 공유 & CloudBread 바로가기 -->
+      <!-- ======================================================= -->
+      <section class="card-slide" data-card="3">
+        <div class="w-full flex-1 flex flex-col items-center justify-center text-center gap-4">
+          <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-xl">
+            <img src="assets/images/newyear2027_hero.jpg" alt="정우진 대표 3D 양모 펠트" class="w-full h-full object-cover object-top" />
+          </div>
+
+          <div class="space-y-1">
+            <h2 class="font-jua text-2xl text-rose-950">2027년에도 함께 성장해요!</h2>
+            <p class="text-xs sm:text-sm font-bold text-rose-900/90">
+              붉은 태양의 기운으로 소원성취 하시는 한 해 되세요 ✨
+            </p>
+          </div>
+
+          <div class="w-full bg-white/95 rounded-3xl p-5 border-2 border-white shadow-xl space-y-3">
+            <button type="button" onclick="downloadWebjabo()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:brightness-105 text-rose-950 font-black text-sm shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-image"></i>
+              <span>📥 2027 새해 웹자보 고화질 PNG 저장</span>
+            </button>
+
+            <button type="button" onclick="shareCard()" class="w-full py-3 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-900 font-extrabold text-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-share-nodes"></i>
+              <span>🔗 지인에게 새해 카드뉴스 공유하기</span>
+            </button>
+
+            <!-- Required Clickable URL: https://www.cloudbread.me/ -->
+            <a href="https://www.cloudbread.me/" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-sm shadow-lg no-underline transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-globe text-amber-300"></i>
+              <span>CLOUD BREAD 홈페이지 방문하기 →</span>
+            </a>
+
+            <div class="text-[11px] font-bold text-slate-500 pt-1">
+              https://www.cloudbread.me/ · 정우진 드림
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Card Navigation -->
+      <div class="relative z-30 mt-auto px-4 pb-4 pt-2 flex items-center justify-between bg-gradient-to-t from-[#FFE5D4] via-[#FFE5D4]/80 to-transparent">
+        <button type="button" onclick="prevCard()" class="px-4 py-2 rounded-xl bg-white/90 hover:bg-white text-rose-900 font-extrabold text-xs shadow-sm transition">
+          <i class="fa-solid fa-chevron-left mr-1"></i> 이전
+        </button>
+        <div id="card-indicator" class="text-xs font-black text-rose-950 bg-white/75 px-3 py-1 rounded-full">
+          1 / 4
+        </div>
+        <button type="button" onclick="nextCard()" class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-extrabold text-xs shadow-sm transition">
+          다음 <i class="fa-solid fa-chevron-right ml-1"></i>
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Hidden High-Res Canvas for 1080x1350 Webjabo PNG Download -->
+  <canvas id="export-canvas" width="1080" height="1440" style="display:none;"></canvas>
+  <div id="toast">알림</div>
+
+  <script>
+    // =========================================================================
+    // 1. Web Audio API Korean Traditional Pentatonic (가야금 5음계) Sound Engine
+    // =========================================================================
+    let audioCtx = null;
+    let bgmPlaying = false;
+    let bgmTimer = null;
+
+    // Korean Pyeongjo Pentatonic Scale (C, D, E, G, A)
+    const melodyNotes = [
+      523.25, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 523.25,
+      659.25, 783.99, 1046.50, 880.00, 783.99, 659.25, 587.33, 523.25
+    ];
+    let noteIdx = 0;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playGayageumNote(freq, vol = 0.08, dur = 1.4) {
+      const ctx = initAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+
+      osc1.type = 'triangle';
+      osc1.frequency.setValueAtTime(freq, now);
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(2400, now);
+      filter.frequency.exponentialRampToValueAtTime(420, now + dur);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + dur + 0.05);
+      osc2.stop(now + dur + 0.05);
+    }
+
+    function playCelebrationChime() {
+      [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+        setTimeout(() => playGayageumNote(f, 0.1, 1.2), i * 95);
+      });
+    }
+
+    function startBGM() {
+      initAudio();
+      if (bgmPlaying) return;
+      bgmPlaying = true;
+      document.getElementById('bgm-icon').className = 'fa-solid fa-volume-high text-amber-300';
+      document.getElementById('bgm-label').textContent = '소리 켜짐';
+      playGayageumNote(melodyNotes[noteIdx % melodyNotes.length], 0.075, 1.5);
+      noteIdx++;
+      bgmTimer = setInterval(() => {
+        if (!bgmPlaying) return;
+        playGayageumNote(melodyNotes[noteIdx % melodyNotes.length], 0.065, 1.5);
+        noteIdx++;
+      }, 720);
+    }
+
+    function stopBGM() {
+      bgmPlaying = false;
+      clearInterval(bgmTimer);
+      document.getElementById('bgm-icon').className = 'fa-solid fa-volume-xmark';
+      document.getElementById('bgm-label').textContent = '소리 켜기';
+    }
+
+    function toggleBGM() {
+      if (bgmPlaying) {
+        stopBGM();
+        showToast('🔇 배경음악 음소거');
+      } else {
+        startBGM();
+        showToast('🎵 한국 전통 가야금 5음계 재생 중');
+      }
+    }
+
+    // =========================================================================
+    // 2. Card News Navigation & GSAP / Confetti Animations
+    // =========================================================================
+    const cards = Array.from(document.querySelectorAll('.card-slide'));
+    const bars = Array.from(document.querySelectorAll('.story-bar-fill'));
+    let currentCard = 0;
+
+    function fireNewYearConfetti() {
+      if (typeof confetti !== 'function') return;
+      confetti({
+        particleCount: 55,
+        spread: 75,
+        origin: { y: 0.65 },
+        colors: ['#EF4444', '#F59E0B', '#FDE047', '#FFFFFF', '#FB7185']
+      });
+    }
+
+    function showCard(idx) {
+      if (idx < 0 || idx >= cards.length) return;
+      currentCard = idx;
+      cards.forEach((c, i) => c.classList.toggle('active', i === idx));
+      bars.forEach((b, i) => b.classList.toggle('done', i <= idx));
+      document.getElementById('card-indicator').textContent = `${idx + 1} / ${cards.length}`;
+
+      const pops = cards[idx].querySelectorAll('.anim-pop');
+      if (pops.length) {
+        gsap.fromTo(pops, { y: 18, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(1.4)' });
+      }
+      if (idx === 0 || idx === 1) fireNewYearConfetti();
+    }
+
+    function startExperience() {
+      if (!bgmPlaying) startBGM();
+      playCelebrationChime();
+      fireNewYearConfetti();
+      nextCard();
+    }
+
+    function nextCard() {
+      if (currentCard < cards.length - 1) showCard(currentCard + 1);
+      else showCard(0);
+    }
+    function prevCard() {
+      if (currentCard > 0) showCard(currentCard - 1);
+    }
+
+    // =========================================================================
+    // 3. Interactive 2027 Yut Throw & Fortune Generator
+    // =========================================================================
+    const fortunes = [
+      { key: '모 (대길! ★★★★★)', flats: 0, title: '☀️ 붉은 태양 대박 운세!', desc: '2027년 정미년 최고의 행운! 계획하던 모든 일이 막힘없이 시원하게 풀리고 큰 성취가 찾아옵니다.' },
+      { key: '윷 (만사형통 ★★★★★)', flats: 4, title: '💰 재물과 기회가 쏟아지는 해!', desc: '뜻밖의 귀인과 좋은 소식이 연달아 찾아오며, 노력한 만큼 풍성한 결실을 맺게 됩니다.' },
+      { key: '걸 (승승장구 ★★★★☆)', flats: 3, title: '🚀 한 단계 도약하는 성장의 해!', desc: '새로운 도전에서 빛나는 성과를 거두고, 주변의 신뢰와 인정을 한 몸에 받게 됩니다.' },
+      { key: '개 (화목·건강 ★★★★☆)', flats: 2, title: '🌿 온 가족 건강과 웃음이 가득!', desc: '몸과 마음이 평안하고 사랑하는 사람들과 행복한 추억이 차곡차곡 쌓이는 따뜻한 한 해가 됩니다.' },
+      { key: '도 (알찬 시작 ★★★★☆)', flats: 1, title: '🌱 첫걸음이 황금빛 열매로!', desc: '작게 시작한 일이 눈덩이처럼 커져 연말에 큰 보람과 기쁨으로 돌아옵니다. 지금 바로 시작하세요!' }
+    ];
+
+    function throwYut() {
+      initAudio();
+      playCelebrationChime();
+      const pick = fortunes[Math.floor(Math.random() * fortunes.length)];
+      const sticks = Array.from(document.querySelectorAll('.yut-stick'));
+
+      sticks.forEach((s, idx) => {
+        const isFlat = idx < pick.flats;
+        gsap.fromTo(s,
+          { y: -35, rotation: (Math.random() - 0.5) * 60 },
+          { y: 0, rotation: (Math.random() - 0.5) * 14, duration: 0.45, delay: idx * 0.05, ease: 'bounce.out' }
+        );
+        s.classList.toggle('back', !isFlat);
+      });
+
+      document.getElementById('fortune-badge').textContent = `🎲 결과: ${pick.key}`;
+      document.getElementById('fortune-title').textContent = pick.title;
+      document.getElementById('fortune-desc').textContent = pick.desc;
+      gsap.fromTo('#fortune-box', { scale: 0.94 }, { scale: 1, duration: 0.35, ease: 'back.out(1.7)' });
+      fireNewYearConfetti();
+    }
+
+    // =========================================================================
+    // 4. High-Res 1080x1350 Webjabo PNG Exporter (Zero Typos!)
+    // =========================================================================
+    function downloadWebjabo() {
+      const img = document.getElementById('hero-img');
+      const canvas = document.getElementById('export-canvas');
+      const ctx = canvas.getContext('2d');
+      const W = 1080, H = 1440;
+
+      try {
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(img, 0, 0, W, H);
+
+        // Soft bottom gradient box for crisp Korean typography
+        const grad = ctx.createLinearGradient(0, H * 0.72, 0, H);
+        grad.addColorStop(0, 'rgba(255, 244, 236, 0)');
+        grad.addColorStop(0.22, 'rgba(255, 244, 236, 0.95)');
+        grad.addColorStop(1, 'rgba(255, 244, 236, 1)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, H * 0.72, W, H * 0.28);
+
+        // Red Pill Badge: 붉은 양의 해 정미년
+        const pillW = 470, pillH = 74, pillX = (W - pillW) / 2, pillY = 1065;
+        ctx.fillStyle = '#EF4444';
+        ctx.beginPath();
+        ctx.roundRect(pillX, pillY, pillW, pillH, 37);
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 42px "Jua", "Malgun Gothic", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('붉은 양의 해 정미년', W / 2, pillY + 52);
+
+        // Main Greeting Lines
+        ctx.fillStyle = '#4A1215';
+        ctx.font = '800 35px "Pretendard", "Malgun Gothic", sans-serif';
+        ctx.fillText('붉은 태양의 기운을 한 껏 받으셔서', W / 2, 1200);
+        ctx.fillText('올 한해 소원성취 하시길 기원합니다.', W / 2, 1252);
+
+        ctx.fillStyle = '#DC2626';
+        ctx.font = '900 40px "Pretendard", "Malgun Gothic", sans-serif';
+        ctx.fillText('2027년 새해 복 많이 받으세요!', W / 2, 1312);
+
+        // Signature & URL
+        ctx.fillStyle = '#7C2D12';
+        ctx.font = '800 28px "Pretendard", "Malgun Gothic", sans-serif';
+        ctx.fillText('정우진 드림  ·  https://www.cloudbread.me/', W / 2, 1378);
+
+        const link = document.createElement('a');
+        link.download = '2027_붉은양의해_정미년_새해인사_정우진.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('📥 2027 새해 웹자보 고화질 PNG가 저장되었습니다!');
+      } catch (e) {
+        showToast('이미지 로딩 후 다시 눌러주세요!');
+      }
+    }
+
+    function shareCard() {
+      const shareData = {
+        title: '🌅 2027 붉은 양의 해 정미년 새해 복 많이 받으세요! — 정우진 드림',
+        text: '붉은 태양의 기운을 한 껏 받으셔서 올 한해 소원성취 하시길 기원합니다. 2027년 새해 복 많이 받으세요! (정우진 드림)',
+        url: 'https://www.cloudbread.me/newyear2027'
+      };
+      if (navigator.share) {
+        navigator.share(shareData).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(shareData.url).then(() => {
+          showToast('🔗 새해 카드뉴스 링크가 복사되었습니다! 카톡에 붙여넣어 보세요.');
+        });
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    // Touch Swipe & Keyboard
+    let tx = 0;
+    const shell = document.getElementById('card-shell');
+    shell.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; }, { passive: true });
+    shell.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - tx;
+      if (dx < -50) nextCard();
+      else if (dx > 50) prevCard();
+    }, { passive: true });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextCard(); }
+      else if (e.key === 'ArrowLeft') prevCard();
+    });
+
+    window.addEventListener('load', () => {
+      setTimeout(fireNewYearConfetti, 450);
+    });
+  </script>
+</body>
+</html>
